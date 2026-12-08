@@ -3,1613 +3,2736 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lexicon Daily — Vocabulary Builder</title>
+  <meta name="theme-color" content="#FAF8F5" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#6366f1" />
+  <title>LexiconPulse — Ambient Vocabulary Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            surface: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#52525B',
+            subtle: '#A1A1AA',
+            accent: '#B45309',
+            accentSoft: '#FEF3C7',
+            sage: '#15803D',
+            sageSoft: '#DCFCE7',
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --bg-elevated: #1e293b;
-      --bg-card: #162033;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-hover: #818cf8;
-      --accent-soft: rgba(99, 102, 241, 0.16);
-      --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.16);
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.15);
-      --radius: 16px;
-      --shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 48%);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.55;
-      padding-bottom: 4rem;
+      background-color: #FAF8F5;
+      color: #18181B;
+      font-family: 'Inter', sans-serif;
     }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1.25rem;
+    @keyframes slideInToast {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
-    /* Header */
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.75rem 0 1.5rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.5rem;
+    .toast-enter {
+      animation: slideInToast 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      display: grid;
-      place-items: center;
-      font-family: Georgia, serif;
-      font-weight: 700;
-      font-size: 1.45rem;
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
-    /* Buttons */
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      padding: 0.6rem 1.05rem;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 500;
-      padding: 0.58rem 0.95rem;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      border-color: rgba(148, 163, 184, 0.35);
-      background: #263449;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      padding: 0.45rem 0.7rem;
-      font-size: 0.85rem;
-    }
-
-    .btn-ghost:hover:not(:disabled) {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    /* Favourite Button */
-    .fav-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      display: inline-grid;
-      place-items: center;
-      font-size: 1.15rem;
-      flex-shrink: 0;
-    }
-
-    .fav-btn:hover {
-      border-color: rgba(244, 63, 94, 0.45);
-      color: var(--rose);
-      background: var(--rose-soft);
-    }
-
-    .fav-btn.active {
-      color: var(--rose);
-      background: var(--rose-soft);
-      border-color: rgba(244, 63, 94, 0.45);
-      animation: heartPop 0.25s ease;
+    .editorial-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03), 0 8px 24px -12px rgba(24, 24, 27, 0.07);
     }
 
     @keyframes heartPop {
       0% { transform: scale(1); }
-      50% { transform: scale(1.24); }
+      45% { transform: scale(1.28); }
       100% { transform: scale(1); }
     }
 
-    /* Permission Banner */
-    .perm-banner {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(16, 185, 129, 0.1));
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .perm-banner.hidden {
-      display: none;
-    }
-
-    .perm-banner strong {
-      display: block;
-      font-size: 0.96rem;
-      margin-bottom: 0.15rem;
-    }
-
-    .perm-banner span {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    /* In-App Toast Banner */
-    .toast-stack {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      left: 1rem;
-      max-width: 440px;
-      margin-left: auto;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      background: #172136;
-      border: 1px solid rgba(99, 102, 241, 0.5);
-      border-left: 4px solid var(--accent);
-      border-radius: 14px;
-      padding: 0.95rem 1rem;
-      box-shadow: var(--shadow);
-      animation: slideIn 0.28s ease;
-    }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .toast-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.3rem;
-    }
-
-    .toast-badge {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-hover);
-      font-weight: 700;
-    }
-
-    .toast-word {
-      font-family: Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .toast-pos {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-style: italic;
-      margin-left: 0.35rem;
-      font-family: sans-serif;
-      font-weight: 400;
-    }
-
-    .toast-meaning {
-      font-size: 0.88rem;
-      color: #e2e8f0;
-      margin-top: 0.25rem;
-    }
-
-    .toast-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    /* Spotlight Card */
-    .spotlight {
-      background: linear-gradient(145deg, #1b2640, #131c31);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 1.6rem;
-      margin-bottom: 1.5rem;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .spotlight-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 0.85rem;
-      flex-wrap: wrap;
-    }
-
-    .spotlight-badges {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: #a5b4fc;
-    }
-
-    .pill-muted {
-      background: rgba(148, 163, 184, 0.12);
-      color: var(--text-muted);
-      text-transform: none;
-      letter-spacing: 0;
-    }
-
-    .spotlight-word-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.65rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .spotlight-word {
-      font-family: Georgia, serif;
-      font-size: clamp(1.85rem, 4vw, 2.5rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #fff;
-    }
-
-    .spotlight-phonetic {
-      color: var(--text-muted);
-      font-size: 0.98rem;
-    }
-
-    .spotlight-pos {
-      font-size: 0.82rem;
-      color: var(--emerald);
-      background: var(--emerald-soft);
-      padding: 0.15rem 0.55rem;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-
-    .spotlight-meaning {
-      font-size: 1.08rem;
-      color: #e2e8f0;
-      margin-bottom: 0.85rem;
-    }
-
-    .spotlight-example {
-      background: rgba(15, 23, 42, 0.55);
-      border-left: 3px solid var(--accent);
-      padding: 0.75rem 1rem;
-      border-radius: 0 10px 10px 0;
-      font-size: 0.92rem;
-      color: #cbd5e1;
-      font-style: italic;
-      margin-bottom: 1.15rem;
-    }
-
-    .spotlight-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .status-text {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    /* Navigation Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-      background: rgba(15, 23, 42, 0.65);
-      padding: 0.4rem;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      flex: 1 1 auto;
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      padding: 0.6rem 0.9rem;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-    }
-
-    .tab-btn.active {
-      background: var(--bg-elevated);
-      color: #fff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .badge-count {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      font-size: 0.74rem;
-      padding: 0.1rem 0.48rem;
-      border-radius: 999px;
-    }
-
-    .tab-btn.active .badge-count {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    /* Controls & Forms */
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .panel-card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .panel-card p.sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 1rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
-    label.field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      font-weight: 500;
-    }
-
-    input[type="text"],
-    input[type="time"],
-    select {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      padding: 0.62rem 0.8rem;
-      font: inherit;
-      font-size: 0.9rem;
-      width: 100%;
-    }
-
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 0.88rem;
-      color: #e2e8f0;
-      margin-top: 0.75rem;
-      cursor: pointer;
-    }
-
-    .checkbox-row input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-    }
-
-    /* Word Cards List */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-    }
-
-    .search-box {
-      flex: 1 1 240px;
-    }
-
-    .word-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 0.95rem;
-    }
-
-    .word-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.05rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.65rem;
-    }
-
-    .word-card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.6rem;
-    }
-
-    .word-card-title {
-      font-family: Georgia, serif;
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .word-card-meta {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .word-card-meaning {
-      font-size: 0.9rem;
-      color: #dbeafe;
-    }
-
-    .word-card-ex {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-style: italic;
-    }
-
-    .word-card-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      padding-top: 0.6rem;
-      margin-top: 0.2rem;
-    }
-
-    /* Flashcard Practice */
-    .flashcard-box {
-      background: linear-gradient(160deg, #1e293b, #0f172a);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      border-radius: 18px;
-      padding: 2rem 1.5rem;
-      text-align: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .flashcard-box.hidden {
-      display: none;
-    }
-
-    .flash-word {
-      font-family: Georgia, serif;
-      font-size: 2rem;
-      font-weight: 700;
-      margin: 0.5rem 0;
-    }
-
-    .flash-reveal {
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 2.5rem 1rem;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-
-    @media (max-width: 600px) {
-      .spotlight {
-        padding: 1.2rem;
-      }
-      .header-actions {
-        width: 100%;
-      }
-      .header-actions button {
-        flex: 1;
-        justify-content: center;
-      }
+    .fav-pop {
+      animation: heartPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
-<body>
-  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-zinc-900">
+  <!-- Live In-App Notification Toast / Banner Container -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-full sm:max-w-md z-50 flex flex-col gap-3 pointer-events-none" aria-live="polite"></div>
 
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-logo">L</div>
-        <div>
-          <h1>Lexicon Daily</h1>
-          <p>Random words &amp; meanings delivered in your notifications</p>
+  <!-- App Shell -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <!-- Top Editorial Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-zinc-200/80">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-100/80 text-amber-900 text-xs font-medium mb-2">
+          <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
+          Ambient Word Dispatch
         </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900">
+          Easy Vocab
+        </h1>
+        <p class="text-sm sm:text-base text-zinc-600 mt-1 max-w-2xl">
+          Curated vocabulary App with concise meaning.
+        </p>
       </div>
-      <div class="header-actions">
-        <button id="sendNowBtn" class="btn-primary" title="Send an unseen word notification right now">
-          Send Word Now
+
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          id="btn-send-now"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.99] text-white text-sm font-medium shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          Send Word Notification Now
         </button>
-        <button id="fetchOnlineBtn" class="btn-secondary" title="Fetch a new dictionary word online">
-          + Online Word
-        </button>
-        <button id="pauseToggleBtn" class="btn-secondary">
-          Pause Drops
+
+        <button
+          id="btn-pause-toggle"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-sm font-medium transition cursor-pointer"
+        >
+          <span id="pause-icon"></span>
+          <span id="pause-label">Pause Drops</span>
         </button>
       </div>
     </header>
 
-    <!-- Notification Permission Prompt -->
-    <div id="permBanner" class="perm-banner">
-      <div>
-        <strong>Enable System Notifications</strong>
-        <span>Allow notifications so new words and their meanings appear on your lock screen &amp; notification tray throughout the day.</span>
-      </div>
-      <button id="enableNotifBtn" class="btn-primary">Enable Notifications</button>
-    </div>
-
-    <!-- Spotlight: Latest Word -->
-    <section class="spotlight" aria-label="Latest delivered word">
-      <div class="spotlight-top">
-        <div class="spotlight-badges">
-          <span class="pill" id="spotlightBadge">Word of the Moment</span>
-          <span class="pill pill-muted" id="cycleBadge">Cycle: 0 / 20 unseen</span>
-        </div>
-        <button id="spotlightFavBtn" class="fav-btn" title="Toggle Favourite" aria-label="Toggle Favourite">♡</button>
-      </div>
-      <div class="spotlight-word-row">
-        <h2 class="spotlight-word" id="spotlightWord">Ephemeral</h2>
-        <span class="spotlight-phonetic" id="spotlightPhonetic">/ɪˈfɛm.ər.əl/</span>
-        <span class="spotlight-pos" id="spotlightPos">adjective</span>
-      </div>
-      <p class="spotlight-meaning" id="spotlightMeaning">Lasting for a very short time; fleeting or transitory.</p>
-      <div class="spotlight-example" id="spotlightExample">
-        "Cherry blossoms are prized for their ephemeral beauty each spring."
-      </div>
-      <div class="spotlight-footer">
-        <span class="status-text" id="scheduleStatus">Next drop scheduled automatically</span>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button id="speakSpotlightBtn" class="btn-secondary">Pronounce</button>
-          <button id="nextWordBtn" class="btn-secondary">Next Unseen Word</button>
-          <button id="resetCycleBtn" class="btn-ghost" title="Reset seen words so all words can repeat">Reset Cycle</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs -->
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="favourites" role="tab">
-        ♥ Favourites <span class="badge-count" id="favCountBadge">0</span>
+    <!-- Primary Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 sm:gap-2 mt-6 mb-7 overflow-x-auto pb-1" aria-label="Primary sections">
+      <button
+        data-tab="dispatch"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-zinc-900 text-white inline-flex items-center gap-1.5"
+      >
+        Dispatch & Schedule
       </button>
-      <button class="tab-btn" data-tab="pool" role="tab">
-        Word Pool <span class="badge-count" id="poolCountBadge">0</span>
+      <button
+        data-tab="favourites"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-white text-zinc-700 hover:bg-rose-50/60 border border-zinc-200/70 inline-flex items-center gap-1.5"
+      >
+        <span class="text-rose-600">♥</span> Favourites <span id="nav-fav-count" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-800 font-semibold">0</span>
       </button>
-      <button class="tab-btn" data-tab="history" role="tab">
-        Recent Drops <span class="badge-count" id="historyCountBadge">0</span>
+      <button
+        data-tab="history"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200/70 inline-flex items-center gap-1.5"
+      >
+        History & Review <span id="nav-history-count" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-zinc-200/80 text-zinc-800">0</span>
       </button>
-      <button class="tab-btn" data-tab="schedule" role="tab">
-        Schedule &amp; Add Word
+      <button
+        data-tab="lexicon"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200/70 inline-flex items-center gap-1.5"
+      >
+        Dictionary & Create <span id="nav-lexicon-count" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-zinc-200/80 text-zinc-800">0</span>
       </button>
     </nav>
 
-    <!-- TAB 1: FAVOURITES -->
-    <section id="tab-favourites" class="tab-panel active">
-      <div class="panel-card">
-        <h2>Quick Add to Favourites</h2>
-        <p class="sub">Save any new word you come across directly into your personal favourites list.</p>
-        <form id="quickFavForm" class="grid-2">
-          <input type="text" id="qfWord" placeholder="Word (e.g., Petrichor)" required />
-          <input type="text" id="qfPos" placeholder="Part of speech (e.g., noun)" value="noun" />
-          <input type="text" id="qfMeaning" placeholder="Short clear meaning" required />
-          <input type="text" id="qfExample" placeholder="Example sentence (optional)" />
-          <button type="submit" class="btn-primary" style="justify-content:center;">+ Add to Favourites</button>
-        </form>
-      </div>
+    <!-- TAB 1: DISPATCH & SCHEDULE -->
+    <section id="panel-dispatch" class="tab-panel space-y-6">
+      <!-- Top Grid: Schedule & Cadence + Notification Permission & Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 7 Cols: Cadence, Active Window & No-Repeat Cycle Controls -->
+        <div class="lg:col-span-7 editorial-card rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-zinc-900">Daily Delivery Cadence</h2>
+              <p class="text-sm text-zinc-500 mt-0.5">Choose your drop frequency, active waking window, and no-repeat cycle.</p>
+            </div>
+            <div id="schedule-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              Active Scheduler
+            </div>
+          </div>
 
-      <div class="toolbar">
-        <input type="text" id="favSearch" class="search-box" placeholder="Search your favourite words..." />
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button id="notifyFavBtn" class="btn-secondary">Notify Random Favourite</button>
-          <button id="practiceFavBtn" class="btn-primary">Practice Flashcards</button>
-        </div>
-      </div>
-
-      <!-- Flashcard Practice Deck -->
-      <div id="flashcardBox" class="flashcard-box hidden">
-        <span class="pill" id="flashCounter">Card 1 of 1</span>
-        <div class="flash-word" id="flashWord">Word</div>
-        <div class="word-card-meta" id="flashPos">noun</div>
-        <div id="flashAnswer" class="flash-reveal" style="display:none;">
-          <p class="spotlight-meaning" id="flashMeaning"></p>
-          <p class="word-card-ex" id="flashExample"></p>
-        </div>
-        <div style="display:flex; justify-content:center; gap:0.65rem; margin-top:1.25rem; flex-wrap:wrap;">
-          <button id="flashRevealBtn" class="btn-primary">Show Meaning</button>
-          <button id="flashNextBtn" class="btn-secondary">Next Card</button>
-          <button id="flashCloseBtn" class="btn-ghost">Close Deck</button>
-        </div>
-      </div>
-
-      <div id="favouritesList" class="word-grid"></div>
-    </section>
-
-    <!-- TAB 2: WORD POOL -->
-    <section id="tab-pool" class="tab-panel">
-      <div class="toolbar">
-        <input type="text" id="poolSearch" class="search-box" placeholder="Search all curated, fetched & custom words..." />
-        <select id="poolFilter" style="max-width:190px;">
-          <option value="all">All Words</option>
-          <option value="custom">Custom &amp; Online Added</option>
-          <option value="fav">Favourites Only</option>
-        </select>
-      </div>
-      <div id="poolList" class="word-grid"></div>
-    </section>
-
-    <!-- TAB 3: RECENT DROPS HISTORY -->
-    <section id="tab-history" class="tab-panel">
-      <div class="toolbar">
-        <span class="status-text">Words delivered in notifications during your sessions</span>
-        <button id="clearHistoryBtn" class="btn-secondary">Clear History</button>
-      </div>
-      <div id="historyList" class="word-grid"></div>
-    </section>
-
-    <!-- TAB 4: SCHEDULE & CUSTOM WORD -->
-    <section id="tab-schedule" class="tab-panel">
-      <div class="panel-card">
-        <h2>Notification Schedule &amp; Word Source</h2>
-        <p class="sub">Choose drop frequency, active hours, and whether online words supplement your local pool automatically.</p>
-        <div class="grid-2">
-          <label class="field">
-            Drop Interval
-            <select id="intervalSelect">
-              <option value="1">Every 1 minute (Testing)</option>
-              <option value="15">Every 15 minutes</option>
-              <option value="30">Every 30 minutes</option>
-              <option value="60">Every 1 hour</option>
-              <option value="120">Every 2 hours</option>
-              <option value="240">Every 4 hours</option>
-            </select>
-          </label>
-          <label class="field">
-            Notification Source
-            <select id="sourceSelect">
-              <option value="all">All Words (No-Repeat Cycle)</option>
-              <option value="favourites">Only My Favourites (if any)</option>
-            </select>
-          </label>
-          <label class="field">
-            Active Hours Start
-            <input type="time" id="startTimeInput" value="08:00" />
-          </label>
-          <label class="field">
-            Active Hours End
-            <input type="time" id="endTimeInput" value="22:00" />
-          </label>
-        </div>
-        <label class="checkbox-row">
-          <input type="checkbox" id="includeExampleCheck" checked />
-          Include short example sentence inside the notification body when space allows
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="autoFetchOnlineCheck" checked />
-          Fetch a fresh dictionary word online when all local words in a cycle have been seen (with offline fallback)
-        </label>
-      </div>
-
-      <div class="panel-card">
-        <h2>Add Custom Word to Lexicon</h2>
-        <p class="sub">Expand your personal dictionary with custom words, meanings, and examples.</p>
-        <form id="customWordForm">
-          <div class="grid-2" style="margin-bottom:0.85rem;">
-            <label class="field">
-              Word *
-              <input type="text" id="cwWord" placeholder="e.g., Serein" required />
+          <!-- Preset Intervals & Custom Minutes -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2.5">
+              Delivery Frequency
             </label>
-            <label class="field">
-              Phonetic (optional)
-              <input type="text" id="cwPhonetic" placeholder="e.g., /səˈrɛn/" />
-            </label>
-            <label class="field">
-              Part of Speech
-              <select id="cwPos">
-                <option value="noun">noun</option>
-                <option value="verb">verb</option>
-                <option value="adjective">adjective</option>
-                <option value="adverb">adverb</option>
-                <option value="idiom">idiom</option>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" data-interval="60" class="interval-preset px-3 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer text-left">
+                <div class="font-semibold">Every 1 hr</div>
+                <div class="text-xs text-zinc-500">Frequent</div>
+              </button>
+              <button type="button" data-interval="120" class="interval-preset px-3 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer text-left">
+                <div class="font-semibold">Every 2 hrs</div>
+                <div class="text-xs text-zinc-500">Steady</div>
+              </button>
+              <button type="button" data-interval="240" class="interval-preset px-3 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer text-left">
+                <div class="font-semibold">Every 4 hrs</div>
+                <div class="text-xs text-zinc-500">Balanced</div>
+              </button>
+              <button type="button" data-interval="custom" class="interval-preset px-3 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer text-left">
+                <div class="font-semibold">Custom</div>
+                <div class="text-xs text-zinc-500">Set minutes</div>
+              </button>
+            </div>
+
+            <!-- Custom Interval Input -->
+            <div id="custom-interval-box" class="mt-3 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 hidden flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label for="custom-interval-minutes" class="text-sm font-medium text-zinc-700">
+                Custom interval (in minutes, 1 to 1440):
+              </label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="custom-interval-minutes"
+                  type="number"
+                  min="1"
+                  max="1440"
+                  class="w-28 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-sm font-mono text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <span class="text-xs text-zinc-500">mins</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Hours Window -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label for="active-start" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+                Active Window Start
+              </label>
+              <input
+                id="active-start"
+                type="time"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm font-mono text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+            <div>
+              <label for="active-end" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
+                Active Window End
+              </label>
+              <input
+                id="active-end"
+                type="time"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm font-mono text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+          </div>
+
+          <!-- Estimated Drops & Countdown Telemetry -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-zinc-100">
+            <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/60">
+              <div class="text-xs font-medium text-amber-900/70">Est. Drops / Active Day</div>
+              <div id="stat-est-drops" class="text-xl font-semibold font-mono text-amber-950 mt-0.5">~8 words</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/70">
+              <div class="text-xs font-medium text-zinc-500">Next Scheduled Drop</div>
+              <div id="stat-next-drop" class="text-xl font-semibold font-mono text-zinc-900 mt-0.5">--:--</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/70">
+              <div class="text-xs font-medium text-zinc-500">Delivered Today</div>
+              <div id="stat-delivered-today" class="text-xl font-semibold font-mono text-zinc-900 mt-0.5">0 words</div>
+            </div>
+          </div>
+
+          <!-- No-Repeat Cycle Tracking & Online Dictionary Auto-Fetch -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">No-Repeat Cycle & Online Lookup</div>
+                <p id="cycle-status-text" class="text-sm font-medium text-zinc-800 mt-0.5">
+                  Seen 0 of 16 in pool • Cycle #1
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  id="btn-fetch-online-now"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold transition cursor-pointer"
+                >
+                  Fetch Online Word
+                </button>
+                <button
+                  id="btn-reset-cycle"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-700 text-xs font-semibold transition cursor-pointer"
+                >
+                  Reset Cycle
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-stone-200/70">
+              <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-zinc-700 cursor-pointer select-none">
+                <input
+                  id="auto-fetch-online"
+                  type="checkbox"
+                  class="w-4 h-4 rounded border-zinc-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span>Auto-fetch fresh words online when pool nears completion</span>
+              </label>
+              <span id="online-lookup-status" class="text-xs font-mono text-emerald-700"></span>
+            </div>
+          </div>
+
+          <!-- Difficulty & Delivery Mode Preferences -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-zinc-100">
+            <div>
+              <label for="difficulty-filter" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                Word Level Pool
+              </label>
+              <select
+                id="difficulty-filter"
+                class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              >
+                <option value="All">All Levels (Mixed)</option>
+                <option value="Foundational">Foundational</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
               </select>
-            </label>
-            <label class="field">
-              Meaning *
-              <input type="text" id="cwMeaning" placeholder="Fine rain falling from a clear sky at sunset" required />
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 text-sm text-zinc-700 cursor-pointer select-none pt-3 sm:pt-5">
+              <input
+                id="always-show-toast"
+                type="checkbox"
+                class="w-4 h-4 rounded border-zinc-300 text-amber-600 focus:ring-amber-500"
+              />
+              <span>Also show in-app banner when browser alert fires</span>
             </label>
           </div>
-          <label class="field" style="margin-bottom:0.85rem;">
-            Example Sentence
-            <input type="text" id="cwExample" placeholder="They walked along the promenade under a gentle evening serein." />
-          </label>
-          <label class="checkbox-row" style="margin-bottom:1rem;">
-            <input type="checkbox" id="cwAddFav" checked />
-            Also save directly to ♥ Favourites
-          </label>
-          <button type="submit" class="btn-primary">Save Word &amp; Preview Notification</button>
-        </form>
+        </div>
+
+        <!-- Right 5 Cols: Browser Notification Status + Live Notification Format Preview -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Web Notification Permission Card -->
+          <div class="editorial-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 class="font-serif text-xl font-semibold text-zinc-900">Browser Notifications</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Web Notifications & Service Worker alert status</p>
+              </div>
+              <span id="perm-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700">
+                Checking...
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-request-perm"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-medium transition cursor-pointer"
+              >
+                Enable Browser Notifications
+              </button>
+              <button
+                id="btn-preview-toast"
+                type="button"
+                class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-xs sm:text-sm font-medium transition cursor-pointer"
+              >
+                Test In-App Banner
+              </button>
+            </div>
+
+            <!-- Clear Explanation of Browser / Tab / Mobile PWA Behavior -->
+            <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 text-xs leading-relaxed text-zinc-600 space-y-2">
+              <p><strong class="text-zinc-800">How word + meaning notifications work:</strong> Each drop puts the <span class="font-medium text-zinc-800">word & part of speech</span> in the notification title and its <span class="font-medium text-zinc-800">concise meaning + example</span> right in the notification body.</p>
+              <p><strong class="text-zinc-800">Service Worker & fallback:</strong> Uses Service Worker notifications when available and automatically falls back to crisp in-app banners when permission is blocked, unsupported, or in a preview sandbox.</p>
+              <p><strong class="text-zinc-800">No-repeat cycle & online lookup:</strong> Cycles through unseen words before starting a new cycle, optionally fetching fresh definitions via online dictionary APIs with offline fallback.</p>
+            </div>
+          </div>
+
+          <!-- Instant Notification Format Preview Card -->
+          <div class="editorial-card rounded-2xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Notification Payload Preview</span>
+              <button
+                id="btn-cycle-preview"
+                type="button"
+                class="text-xs font-medium text-amber-700 hover:text-amber-800 underline underline-offset-2 cursor-pointer"
+              >
+                Sample another word
+              </button>
+            </div>
+
+            <!-- Simulated System Notification Box -->
+            <div class="rounded-2xl border border-zinc-200 bg-zinc-900 text-white p-4 shadow-md space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                <span class="inline-flex items-center gap-1.5 font-medium text-amber-300">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  LEXICONPULSE • VOCABULARY DROP
+                </span>
+                <span class="font-mono">now</span>
+              </div>
+              <div id="preview-notif-title" class="font-serif text-lg font-semibold text-white">
+                Perspicacious (adj.)
+              </div>
+              <p id="preview-notif-body" class="text-sm text-zinc-200 leading-snug">
+                Having keen mental insight and the ability to understand things quickly.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured / Latest Word Spotlight Card -->
+      <div id="latest-word-card" class="editorial-card rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+              Word of the Moment
+            </span>
+            <span id="spotlight-time" class="text-xs font-mono text-zinc-400"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-spotlight-speak"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 hover:bg-amber-50 hover:border-amber-200 text-xs font-medium text-zinc-800 transition cursor-pointer"
+            >
+              <span>🔊</span>
+              <span>Pronounce</span>
+            </button>
+            <button
+              id="btn-spotlight-fav"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-zinc-200 hover:bg-rose-50 hover:border-rose-200 text-xs sm:text-sm font-semibold text-zinc-800 transition cursor-pointer"
+            >
+              <span id="spotlight-fav-icon" class="text-base leading-none">♡</span>
+              <span id="spotlight-fav-label">Add to Favourites</span>
+            </button>
+            <button
+              id="btn-spotlight-save"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-xs font-medium text-zinc-800 transition cursor-pointer"
+            >
+              <span id="spotlight-save-label">Save to Review</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="spotlight-content" class="pt-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FAVOURITES -->
+    <section id="panel-favourites" class="tab-panel hidden space-y-6">
+      <div class="editorial-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-zinc-100">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200/70 px-2.5 py-0.5 rounded-full mb-1">
+              ♥ Personal Collection
+            </div>
+            <h2 class="font-serif text-2xl font-semibold text-zinc-900">Favourite Words</h2>
+            <p class="text-sm text-zinc-500 mt-0.5">Your starred vocabulary—search, practice flashcards, or dispatch a random favourite anytime.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-notify-random-fav"
+              type="button"
+              class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-xs sm:text-sm font-medium transition cursor-pointer"
+            >
+              Notify Random Favourite
+            </button>
+            <button
+              id="btn-practice-favourites"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              Practice Favourites Deck
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Quick Add Custom Favourite Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-5">
+            <label for="favourites-search" class="sr-only">Search favourite words</label>
+            <input
+              id="favourites-search"
+              type="search"
+              placeholder="Search favourites by word, meaning, or synonym..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+            />
+          </div>
+
+          <!-- Quick Add Custom Favourite Word Form -->
+          <form id="quick-fav-form" class="lg:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              id="qf-word"
+              type="text"
+              required
+              placeholder="New favourite word..."
+              class="sm:w-44 px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+            />
+            <input
+              id="qf-meaning"
+              type="text"
+              required
+              placeholder="Concise meaning..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer"
+            >
+              + Add Favourite
+            </button>
+          </form>
+        </div>
+
+        <!-- Favourites Flash-Practice Deck -->
+        <div id="fav-practice-box" class="hidden p-5 sm:p-6 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-900">
+              ♥ Favourites Practice <span id="fav-practice-progress" class="font-mono ml-1">1 / 1</span>
+            </span>
+            <button id="btn-close-fav-practice" type="button" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 cursor-pointer">
+              Exit Practice
+            </button>
+          </div>
+          <div id="fav-practice-body" class="space-y-3"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button
+              id="btn-reveal-fav-practice"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-white border border-rose-300 text-rose-950 text-sm font-medium hover:bg-rose-100/60 cursor-pointer"
+            >
+              Reveal Meaning & Example
+            </button>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-prev-fav-practice"
+                type="button"
+                class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white text-zinc-800 text-sm font-medium hover:bg-zinc-50 cursor-pointer"
+              >
+                Previous
+              </button>
+              <button
+                id="btn-next-fav-practice"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 cursor-pointer"
+              >
+                Next Favourite
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Favourites Grid -->
+        <div id="favourites-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY & REVIEW -->
+    <section id="panel-history" class="tab-panel hidden space-y-6">
+      <div class="editorial-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-100">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-zinc-900">Dispatched & Saved Words</h2>
+            <p class="text-sm text-zinc-500 mt-0.5">Revisit words delivered to you, mark them as saved, or run a quick flash-review.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="filter-all-history"
+              type="button"
+              class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white cursor-pointer"
+            >
+              All Seen (<span id="count-all-seen">0</span>)
+            </button>
+            <button
+              id="filter-saved-history"
+              type="button"
+              class="history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer"
+            >
+              Saved / Learned (<span id="count-saved-words">0</span>)
+            </button>
+            <button
+              id="btn-start-review"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
+            >
+              Quick Review Deck
+            </button>
+            <button
+              id="btn-clear-history"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 border border-rose-200/70 cursor-pointer"
+            >
+              Clear Log
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Quick Review Deck -->
+        <div id="review-deck-box" class="hidden mt-5 p-5 sm:p-6 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-900">
+              Quick Review Card <span id="review-progress" class="font-mono ml-1">1 / 1</span>
+            </span>
+            <button id="btn-close-review" type="button" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 cursor-pointer">
+              Exit Review
+            </button>
+          </div>
+          <div id="review-card-body" class="space-y-3"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button
+              id="btn-reveal-meaning"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-950 text-sm font-medium hover:bg-amber-100/60 cursor-pointer"
+            >
+              Reveal Full Context
+            </button>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-prev-review"
+                type="button"
+                class="px-3.5 py-2 rounded-xl border border-zinc-300 bg-white text-zinc-800 text-sm font-medium hover:bg-zinc-50 cursor-pointer"
+              >
+                Previous
+              </button>
+              <button
+                id="btn-next-review"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 cursor-pointer"
+              >
+                Next Card
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- History List -->
+        <div id="history-list" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DICTIONARY & CREATE -->
+    <section id="panel-lexicon" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 5 Cols: Add Custom Word & Online Dictionary Lookup -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Custom Word Form -->
+          <div class="editorial-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-zinc-900">Add Custom Word</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Add personal vocabulary straight into your notification pool.</p>
+            </div>
+
+            <form id="custom-word-form" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="cw-word" class="block text-xs font-medium text-zinc-700 mb-1">Word *</label>
+                  <input id="cw-word" type="text" required placeholder="e.g., Equanimity" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div>
+                  <label for="cw-pos" class="block text-xs font-medium text-zinc-700 mb-1">Part of Speech</label>
+                  <input id="cw-pos" type="text" placeholder="noun" value="noun" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+              </div>
+
+              <div>
+                <label for="cw-meaning" class="block text-xs font-medium text-zinc-700 mb-1">Concise Meaning (shown in notification) *</label>
+                <input id="cw-meaning" type="text" required placeholder="Mental calmness and composure, especially in a difficult situation." class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+
+              <div>
+                <label for="cw-example" class="block text-xs font-medium text-zinc-700 mb-1">Example Sentence</label>
+                <input id="cw-example" type="text" placeholder="She faced the sudden delay with remarkable equanimity." class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="cw-synonyms" class="block text-xs font-medium text-zinc-700 mb-1">Synonyms (comma-separated)</label>
+                  <input id="cw-synonyms" type="text" placeholder="composure, serenity, poise" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div>
+                  <label for="cw-level" class="block text-xs font-medium text-zinc-700 mb-1">Difficulty</label>
+                  <select id="cw-level" class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="Foundational">Foundational</option>
+                    <option value="Intermediate" selected>Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer select-none">
+                <input id="cw-mark-fav" type="checkbox" class="w-4 h-4 rounded border-zinc-300 text-rose-600 focus:ring-rose-500" />
+                <span>Also add directly to ♥ Favourites</span>
+              </label>
+
+              <button
+                type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium transition cursor-pointer"
+              >
+                Add Word to Lexicon
+              </button>
+            </form>
+          </div>
+
+          <!-- Online Dictionary Lookup & Random Discovery Card -->
+          <div class="editorial-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full mb-1">
+                Online Dictionary Lookup
+              </div>
+              <h3 class="font-serif text-lg font-semibold text-zinc-900">Look Up or Discover Words</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">
+                Look up any English word via <span class="font-mono">dictionaryapi.dev</span> or pull a random word via <span class="font-mono">randomapi.dev</span> with automatic offline fallback.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="lookup-word-input" class="sr-only">Word to look up</label>
+              <input
+                id="lookup-word-input"
+                type="text"
+                placeholder="Look up a word (e.g., serendipity)..."
+                class="flex-1 px-3 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <button
+                id="btn-lookup-word"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap"
+              >
+                Look Up
+              </button>
+            </div>
+
+            <button
+              id="btn-discover-random-online"
+              type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span id="discover-btn-label">Discover Random Word Online</span>
+            </button>
+            <p id="lookup-status-msg" class="text-xs text-zinc-500 min-h-[1rem]"></p>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: Curated + Custom Dictionary Browser -->
+        <div class="lg:col-span-7 editorial-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-100">
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-zinc-900">Vocabulary Pool</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Pronounce, favourite, or dispatch any word immediately as a notification.</p>
+            </div>
+            <input
+              id="lexicon-search"
+              type="search"
+              placeholder="Search word or meaning..."
+              class="w-full sm:w-56 px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div id="lexicon-list" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
       </div>
     </section>
   </div>
 
   <script>
-    const DEFAULT_WORDS = [
-      { id: "w1", word: "Ephemeral", phonetic: "/ɪˈfɛm.ər.əl/", pos: "adjective", meaning: "Lasting for a very short time; fleeting or transitory.", example: "Cherry blossoms are prized for their ephemeral beauty each spring." },
-      { id: "w2", word: "Ubiquitous", phonetic: "/juːˈbɪk.wɪ.təs/", pos: "adjective", meaning: "Present, appearing, or found everywhere at the same time.", example: "Smartphones have become ubiquitous in modern daily life." },
-      { id: "w3", word: "Perspicacious", phonetic: "/ˌpɜː.spɪˈkeɪ.ʃəs/", pos: "adjective", meaning: "Having a ready insight into and understanding of things; sharply perceptive.", example: "Her perspicacious analysis spotted the flaw in the budget immediately." },
-      { id: "w4", word: "Equanimity", phonetic: "/ˌiː.kwəˈnɪm.ə.ti/", pos: "noun", meaning: "Mental calmness, composure, and evenness of temper, especially in a difficult situation.", example: "He accepted both praise and criticism with remarkable equanimity." },
-      { id: "w5", word: "Sycophant", phonetic: "/ˈsɪk.ə.fænt/", pos: "noun", meaning: "A person who acts obsequiously toward someone important in order to gain advantage.", example: "The executive surrounded himself with sycophants who never challenged his ideas." },
-      { id: "w6", word: "Mellifluous", phonetic: "/məˈlɪf.lu.əs/", pos: "adjective", meaning: "Sweet or musical; pleasant to hear.", example: "The narrator's mellifluous voice kept the audience captivated." },
-      { id: "w7", word: "Obfuscate", phonetic: "/ˈɒb.fʌs.keɪt/", pos: "verb", meaning: "To render obscure, unclear, or unintelligible.", example: "Technical jargon should clarify concepts rather than obfuscate them." },
-      { id: "w8", word: "Serendipity", phonetic: "/ˌsɛr.ənˈdɪp.ə.ti/", pos: "noun", meaning: "The occurrence of finding valuable or pleasant things by chance.", example: "Discovering that tucked-away bookshop was pure serendipity." },
-      { id: "w9", word: "Taciturn", phonetic: "/ˈtæs.ɪ.tɜːn/", pos: "adjective", meaning: "Reserved or uncommunicative in speech; saying little.", example: "Though taciturn in large meetings, she wrote deeply expressive essays." },
-      { id: "w10", word: "Pragmatic", phonetic: "/præɡˈmæt.ɪk/", pos: "adjective", meaning: "Dealing with things sensibly and realistically based on practical considerations.", example: "We took a pragmatic approach to ship the core features on schedule." },
-      { id: "w11", word: "Magnanimous", phonetic: "/mæɡˈnæn.ɪ.məs/", pos: "adjective", meaning: "Generous or forgiving, especially toward a rival or less powerful person.", example: "In victory, the champion was magnanimous toward her opponent." },
-      { id: "w12", word: "Ebullient", phonetic: "/ɪˈbʊl.i.ənt/", pos: "adjective", meaning: "Cheerful and full of energy; overflowing with enthusiasm.", example: "The team was in an ebullient mood after closing the milestone." },
-      { id: "w13", word: "Cacophony", phonetic: "/kəˈkɒf.ə.ni/", pos: "noun", meaning: "A harsh, discordant mixture of sounds.", example: "A cacophony of horns echoed across the intersection during rush hour." },
-      { id: "w14", word: "Fastidious", phonetic: "/fæsˈtɪd.i.əs/", pos: "adjective", meaning: "Very attentive to and concerned about accuracy and detail.", example: "She is fastidious about keeping her fountain pens clean and well-inked." },
-      { id: "w15", word: "Quintessential", phonetic: "/ˌkwɪn.tɪˈsɛn.ʃəl/", pos: "adjective", meaning: "Representing the most perfect or typical example of a quality or class.", example: "A quiet rainy afternoon with tea and a novel is my quintessential Sunday." },
-      { id: "w16", word: "Alacrity", phonetic: "/əˈlæk.rə.ti/", pos: "noun", meaning: "Brisk and cheerful readiness.", example: "They accepted the invitation to collaborate with alacrity." },
-      { id: "w17", word: "Recalcitrant", phonetic: "/rɪˈkæl.sɪ.trənt/", pos: "adjective", meaning: "Having an obstinately uncooperative attitude toward authority or discipline.", example: "Upgrading the recalcitrant legacy server took all weekend." },
-      { id: "w18", word: "Luminous", phonetic: "/ˈluː.mɪ.nəs/", pos: "adjective", meaning: "Full of or shedding light; bright or shining, especially in the dark.", example: "The snow-capped peaks looked luminous under the full moon." },
-      { id: "w19", word: "Vicarious", phonetic: "/vɪˈkeə.ri.əs/", pos: "adjective", meaning: "Experienced in the imagination through the feelings or actions of another person.", example: "Readers often feel a vicarious thrill following a detective's investigation." },
-      { id: "w20", word: "Sagacious", phonetic: "/səˈɡeɪ.ʃəs/", pos: "adjective", meaning: "Having or showing keen mental discernment and good judgment; wise.", example: "Her sagacious advice saved the project from costly delays." }
+    /**
+     * LexiconPulse — Ambient Vocabulary Builder
+     * Self-contained client-side application managing:
+     * 1. Curated built-in vocabulary lexicon + custom/online words + dictionaryapi.dev / randomapi.dev lookup.
+     * 2. No-repeat seen cycle tracking with reset button, cycle counter, and auto-fetch when nearing end.
+     * 3. Scheduled word drops with interval presets/custom minutes, active hours window, pause/resume, and countdowns.
+     * 4. Browser Web Notifications (Service Worker when available) + automatic in-app toast banner fallback.
+     * 5. Full Favourites system, History & Quick Review flashcard decks, Speech synthesis pronunciation, and PWA registration.
+     */
+
+    // =========================================================================
+    // 1. CURATED VOCABULARY LEXICON (Built-in Rich Words)
+    // =========================================================================
+    const BUILTIN_WORDS = [
+      {
+        id: 'w-1',
+        word: 'Perspicacious',
+        pos: 'adj.',
+        meaning: 'Having keen mental insight and the ability to understand things quickly.',
+        example: 'Her perspicacious reading of the market shift saved the team months of work.',
+        synonyms: ['astute', 'discerning', 'shrewd'],
+        level: 'Advanced',
+        source: 'builtin'
+      },
+      {
+        id: 'w-2',
+        word: 'Equanimity',
+        pos: 'noun',
+        meaning: 'Mental calmness and composure, especially in a difficult or stressful moment.',
+        example: 'He received the unexpected critique with quiet equanimity.',
+        synonyms: ['composure', 'serenity', 'poise'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-3',
+        word: 'Ephemeral',
+        pos: 'adj.',
+        meaning: 'Lasting for a very short time; fleeting or transient.',
+        example: 'Morning mist over the valley is as breathtaking as it is ephemeral.',
+        synonyms: ['fleeting', 'transient', 'evanescent'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-4',
+        word: 'Laconic',
+        pos: 'adj.',
+        meaning: 'Using very few words; concise to the point of seeming blunt.',
+        example: 'His laconic reply—"Agreed."—ended a two-hour debate.',
+        synonyms: ['terse', 'succinct', 'concise'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-5',
+        word: 'Sanguine',
+        pos: 'adj.',
+        meaning: 'Optimistic and positive, especially in an apparently bad or tough situation.',
+        example: 'Despite early setbacks, the founders remained sanguine about launch day.',
+        synonyms: ['hopeful', 'buoyant', 'upbeat'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-6',
+        word: 'Voracious',
+        pos: 'adj.',
+        meaning: 'Wanting or devouring great quantities of food, knowledge, or activity.',
+        example: 'A voracious reader, she finishes a novel every few days.',
+        synonyms: ['insatiable', 'avid', 'ravenous'],
+        level: 'Foundational',
+        source: 'builtin'
+      },
+      {
+        id: 'w-7',
+        word: 'Ubiquitous',
+        pos: 'adj.',
+        meaning: 'Present, appearing, or found everywhere at once.',
+        example: 'Pocket-sized maps have become ubiquitous in modern travel.',
+        synonyms: ['omnipresent', 'pervasive', 'universal'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-8',
+        word: 'Candor',
+        pos: 'noun',
+        meaning: 'The quality of being open, honest, and frank in expression.',
+        example: 'We value her candor because she tells us what works and what does not.',
+        synonyms: ['frankness', 'honesty', 'forthrightness'],
+        level: 'Foundational',
+        source: 'builtin'
+      },
+      {
+        id: 'w-9',
+        word: 'Halcyon',
+        pos: 'adj.',
+        meaning: 'Denoting a period of time in the past that was idyllically happy and peaceful.',
+        example: 'They reminisced about halcyon summers spent by the coastal lake.',
+        synonyms: ['idyllic', 'tranquil', 'golden'],
+        level: 'Advanced',
+        source: 'builtin'
+      },
+      {
+        id: 'w-10',
+        word: 'Mellifluous',
+        pos: 'adj.',
+        meaning: 'Pleasant and musical to hear; smooth-flowing in sound.',
+        example: 'The cellist drew a warm, mellifluous tone from the instrument.',
+        synonyms: ['dulcet', 'harmonious', 'melodious'],
+        level: 'Advanced',
+        source: 'builtin'
+      },
+      {
+        id: 'w-11',
+        word: 'Resilient',
+        pos: 'adj.',
+        meaning: 'Able to withstand or recover quickly from difficult conditions.',
+        example: 'Resilient systems degrade gracefully instead of failing all at once.',
+        synonyms: ['adaptable', 'buoyant', 'tough'],
+        level: 'Foundational',
+        source: 'builtin'
+      },
+      {
+        id: 'w-12',
+        word: 'Ebullient',
+        pos: 'adj.',
+        meaning: 'Cheerful and full of energy; overflowing with enthusiasm.',
+        example: 'An ebullient crowd gathered outside the bookshop for the midnight release.',
+        synonyms: ['exuberant', 'effervescent', 'spirited'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-13',
+        word: 'Quixotic',
+        pos: 'adj.',
+        meaning: 'Exceedingly idealistic; unrealistic and impractical in pursuit of noble ideals.',
+        example: 'Restoring an entire historic train line on a shoestring budget seemed quixotic.',
+        synonyms: ['idealistic', 'visionary', 'romantic'],
+        level: 'Advanced',
+        source: 'builtin'
+      },
+      {
+        id: 'w-14',
+        word: 'Aplomb',
+        pos: 'noun',
+        meaning: 'Self-confidence or assurance, especially when in a demanding situation.',
+        example: 'She handled the live Q&A with effortless aplomb.',
+        synonyms: ['poise', 'assurance', 'self-possession'],
+        level: 'Intermediate',
+        source: 'builtin'
+      },
+      {
+        id: 'w-15',
+        word: 'Inchoate',
+        pos: 'adj.',
+        meaning: 'Just begun and so not fully formed or developed; rudimentary.',
+        example: 'At first the idea was merely an inchoate sketch on a napkin.',
+        synonyms: ['incipient', 'nascent', 'embryonic'],
+        level: 'Advanced',
+        source: 'builtin'
+      },
+      {
+        id: 'w-16',
+        word: 'Tenacious',
+        pos: 'adj.',
+        meaning: 'Holding fast; persistent and determined in pursuing a goal.',
+        example: 'His tenacious debugging finally uncovered the subtle race condition.',
+        synonyms: ['persistent', 'resolute', 'dogged'],
+        level: 'Foundational',
+        source: 'builtin'
+      }
     ];
 
-    const STORAGE_KEYS = {
-      CUSTOM_WORDS: "lexicon_custom_words_v1",
-      FAVOURITES: "lexicon_favourites_v1",
-      HISTORY: "lexicon_history_v1",
-      SETTINGS: "lexicon_settings_v1",
-      CURRENT_ID: "lexicon_current_id_v1",
-      SEEN_IDS: "lexicon_seen_v1"
+    const OFFLINE_FALLBACK_WORDS = [
+      {
+        id: 'w-fb-1',
+        word: 'Luminous',
+        pos: 'adj.',
+        meaning: 'Full of or shedding light; bright or shining, especially in the dark.',
+        example: 'Luminous clouds drifted across the evening sky after rain.',
+        synonyms: ['radiant', 'gleaming', 'incandescent'],
+        level: 'Intermediate',
+        source: 'online'
+      },
+      {
+        id: 'w-fb-2',
+        word: 'Sagacious',
+        pos: 'adj.',
+        meaning: 'Having or showing keen mental discernment and good judgment.',
+        example: 'Her sagacious counsel helped the team avoid a costly misstep.',
+        synonyms: ['wise', 'prudent', 'shrewd'],
+        level: 'Advanced',
+        source: 'online'
+      },
+      {
+        id: 'w-fb-3',
+        word: 'Vicissitude',
+        pos: 'noun',
+        meaning: 'A change of circumstances or fortune, typically one that is unwelcome or unpredicted.',
+        example: 'They navigated the vicissitudes of travel with patience and humor.',
+        synonyms: ['fluctuation', 'shift', 'turn'],
+        level: 'Advanced',
+        source: 'online'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'lexiconpulse_state_v2';
+    const CUSTOM_WORDS_STORAGE_KEY = 'lexicon_custom_words_v1';
+
+    const defaultState = {
+      paused: false,
+      intervalPreset: '120',
+      customMinutes: 90,
+      activeStart: '08:00',
+      activeEnd: '22:00',
+      difficulty: 'All',
+      alwaysShowToast: false,
+      autoFetchOnline: true,
+      seenInCycle: [], // Array of lowercase word strings seen in current no-repeat cycle
+      cycleNumber: 1,
+      customWords: [],
+      favourites: [],
+      history: [],
+      lastDispatchTimestamp: null,
+      previewIndex: 0
     };
 
-    const state = {
-      customWords: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_WORDS) || "[]"),
-      favourites: JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVOURITES) || '["w1","w8"]'),
-      history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || "[]"),
-      seenIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.SEEN_IDS) || '["w1"]'),
-      settings: Object.assign(
-        {
-          intervalMinutes: 60,
-          source: "all",
-          startTime: "08:00",
-          endTime: "22:00",
-          includeExample: true,
-          autoFetchOnline: true,
-          paused: false,
-          lastDropTimestamp: 0
-        },
-        JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || "{}")
-      ),
-      currentWordId: localStorage.getItem(STORAGE_KEYS.CURRENT_ID) || "w1",
-      flashDeck: [],
-      flashIndex: 0,
-      fetchingOnline: false
-    };
+    function loadCustomWordsFromDedicatedKey() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_WORDS_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('lexiconpulse_state_v1');
+        const base = raw ? JSON.parse(raw) : {};
+        const dedicatedCustom = loadCustomWordsFromDedicatedKey();
+        const customWords = dedicatedCustom || (Array.isArray(base.customWords) ? base.customWords : []);
+
+        return {
+          ...structuredClone(defaultState),
+          ...base,
+          customWords,
+          seenInCycle: Array.isArray(base.seenInCycle) ? base.seenInCycle : [],
+          favourites: Array.isArray(base.favourites) ? base.favourites : [],
+          history: Array.isArray(base.history) ? base.history : []
+        };
+      } catch (err) {
+        console.warn('Failed to load saved state, using defaults.', err);
+        return structuredClone(defaultState);
+      }
+    }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEYS.CUSTOM_WORDS, JSON.stringify(state.customWords));
-      localStorage.setItem(STORAGE_KEYS.FAVOURITES, JSON.stringify(state.favourites));
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 80)));
-      localStorage.setItem(STORAGE_KEYS.SEEN_IDS, JSON.stringify(state.seenIds));
-      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
-      localStorage.setItem(STORAGE_KEYS.CURRENT_ID, state.currentWordId);
+      try {
+        localStorage.setItem(CUSTOM_WORDS_STORAGE_KEY, JSON.stringify(state.customWords));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Failed to persist state.', err);
+      }
     }
 
+    let state = loadState();
+    let activeTab = 'dispatch';
+    let historyFilter = 'all';
+    let isFetchingOnline = false;
+    let reviewSession = {
+      active: false,
+      cards: [],
+      index: 0,
+      revealed: false
+    };
+    let favPracticeSession = {
+      active: false,
+      cards: [],
+      index: 0,
+      revealed: false
+    };
+
+    // =========================================================================
+    // 3. HELPER UTILITIES, PRONUNCIATION & FAVOURITES MANAGEMENT
+    // =========================================================================
     function getAllWords() {
-      return [...state.customWords, ...DEFAULT_WORDS];
+      return [...state.customWords, ...BUILTIN_WORDS];
     }
 
-    function getWordById(id) {
-      return getAllWords().find((w) => w.id === id) || getAllWords()[0];
+    function pronounceWord(wordText) {
+      if (!wordText) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(wordText);
+          utterance.lang = 'en-US';
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        }
+      } catch (err) {
+        console.warn('Speech synthesis unavailable:', err);
+      }
     }
 
-    function isFavourite(id) {
-      return state.favourites.includes(id);
+    function isWordFavourited(wordName) {
+      if (!wordName) return false;
+      const target = wordName.trim().toLowerCase();
+      return state.favourites.some((f) => {
+        if (typeof f === 'string') return f.toLowerCase() === target;
+        return f && f.word && f.word.toLowerCase() === target;
+      });
     }
 
-    function toggleFavourite(id) {
-      if (isFavourite(id)) {
-        state.favourites = state.favourites.filter((f) => f !== id);
+    function getFavouriteWordObjects() {
+      const allMap = new Map();
+      getAllWords().forEach((w) => allMap.set(w.word.toLowerCase(), w));
+      state.history.forEach((h) => {
+        if (!allMap.has(h.word.toLowerCase())) {
+          allMap.set(h.word.toLowerCase(), h);
+        }
+      });
+
+      const result = [];
+      const seen = new Set();
+      state.favourites.forEach((entry) => {
+        const key = (typeof entry === 'string' ? entry : entry.word || '').trim().toLowerCase();
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+
+        if (allMap.has(key)) {
+          result.push(allMap.get(key));
+        } else if (typeof entry === 'object' && entry.word) {
+          result.push(entry);
+        }
+      });
+      return result;
+    }
+
+    function toggleFavouriteWord(wordInput, { silentToast = false } = {}) {
+      const wordObj =
+        typeof wordInput === 'string'
+          ? getAllWords().find((w) => w.word.toLowerCase() === wordInput.trim().toLowerCase()) ||
+            state.history.find((h) => h.word.toLowerCase() === wordInput.trim().toLowerCase()) || {
+              id: `w-fav-${Date.now()}`,
+              word: wordInput.trim(),
+              pos: 'word',
+              meaning: 'Saved favourite word',
+              example: '',
+              synonyms: [],
+              level: 'Intermediate',
+              source: 'custom'
+            }
+          : wordInput;
+
+      if (!wordObj || !wordObj.word) return false;
+      const key = wordObj.word.trim().toLowerCase();
+      const currentlyFav = isWordFavourited(key);
+
+      if (currentlyFav) {
+        state.favourites = state.favourites.filter((f) => {
+          const fKey = (typeof f === 'string' ? f : f.word || '').trim().toLowerCase();
+          return fKey !== key;
+        });
       } else {
-        state.favourites.unshift(id);
+        state.favourites.unshift({
+          id: wordObj.id || `w-fav-${Date.now()}`,
+          word: wordObj.word.trim(),
+          pos: wordObj.pos || 'word',
+          meaning: wordObj.meaning || '',
+          example: wordObj.example || '',
+          synonyms: Array.isArray(wordObj.synonyms) ? wordObj.synonyms : [],
+          level: wordObj.level || 'Intermediate',
+          source: wordObj.source || 'builtin'
+        });
       }
+
       saveState();
       renderAll();
+
+      if (!silentToast && !currentlyFav) {
+        const navCount = document.getElementById('nav-fav-count');
+        if (navCount) {
+          navCount.classList.remove('fav-pop');
+          void navCount.offsetWidth;
+          navCount.classList.add('fav-pop');
+        }
+      }
+
+      return !currentlyFav;
     }
 
-    function markSeen(id) {
-      if (!state.seenIds.includes(id)) {
-        state.seenIds.push(id);
+    function getEligibleWords() {
+      const all = getAllWords();
+      if (state.difficulty === 'All') return all;
+      const filtered = all.filter((w) => w.level === state.difficulty);
+      return filtered.length > 0 ? filtered : all;
+    }
+
+    function getEffectiveIntervalMinutes() {
+      if (state.intervalPreset === 'custom') {
+        const val = parseInt(state.customMinutes, 10);
+        return Number.isFinite(val) && val >= 1 && val <= 1440 ? val : 60;
+      }
+      const parsed = parseInt(state.intervalPreset, 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 120;
+    }
+
+    function parseTimeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+      return h * 60 + m;
+    }
+
+    function isWithinActiveWindow(dateObj = new Date()) {
+      const startMin = parseTimeToMinutes(state.activeStart);
+      const endMin = parseTimeToMinutes(state.activeEnd);
+      if (startMin === null || endMin === null) return true;
+
+      const nowMin = dateObj.getHours() * 60 + dateObj.getMinutes();
+      if (startMin === endMin) return true;
+      if (startMin < endMin) {
+        return nowMin >= startMin && nowMin <= endMin;
+      }
+      return nowMin >= startMin || nowMin <= endMin;
+    }
+
+    function estimateDropsPerDay() {
+      const interval = getEffectiveIntervalMinutes();
+      const startMin = parseTimeToMinutes(state.activeStart);
+      const endMin = parseTimeToMinutes(state.activeEnd);
+      if (startMin === null || endMin === null) return Math.max(1, Math.round((24 * 60) / interval));
+
+      let spanMinutes;
+      if (startMin === endMin) {
+        spanMinutes = 24 * 60;
+      } else if (startMin < endMin) {
+        spanMinutes = endMin - startMin;
+      } else {
+        spanMinutes = 24 * 60 - startMin + endMin;
+      }
+      return Math.max(1, Math.floor(spanMinutes / interval) + 1);
+    }
+
+    function formatClockTime(dateObj) {
+      return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatShortDateTime(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function isSameLocalDay(isoStr, refDate = new Date()) {
+      const d = new Date(isoStr);
+      return (
+        d.getFullYear() === refDate.getFullYear() &&
+        d.getMonth() === refDate.getMonth() &&
+        d.getDate() === refDate.getDate()
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 4. ONLINE DICTIONARY LOOKUP (randomapi.dev + dictionaryapi.dev)
+    // =========================================================================
+    function setLookupStatus(msg, tone = 'muted') {
+      const el = document.getElementById('lookup-status-msg');
+      const dashEl = document.getElementById('online-lookup-status');
+      const colorClass =
+        tone === 'success'
+          ? 'text-xs text-emerald-700 font-medium min-h-[1rem]'
+          : tone === 'warn'
+          ? 'text-xs text-amber-800 min-h-[1rem]'
+          : 'text-xs text-zinc-500 min-h-[1rem]';
+
+      if (el) {
+        el.textContent = msg;
+        el.className = colorClass;
+      }
+      if (dashEl) {
+        dashEl.textContent = msg;
       }
     }
 
-    function resetCycle(keepCurrent = true) {
-      state.seenIds = keepCurrent && state.currentWordId ? [state.currentWordId] : [];
-      saveState();
-      renderAll();
-      showInAppToast(getWordById(state.currentWordId), "Cycle Reset — Unseen Words Ready");
-    }
-
-    function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    /* Online Dictionary Fetch with Offline Fallback */
-    async function fetchOnlineWord() {
-      if (state.fetchingOnline || !navigator.onLine) return null;
-      state.fetchingOnline = true;
-      updateFetchButtonState();
+    async function fetchDictionaryDefinition(rawWord) {
+      const cleanWord = String(rawWord || '').trim().toLowerCase();
+      if (!cleanWord) return null;
 
       try {
-        // Fetch random English word with part of speech
-        const randRes = await fetch("https://randomapi.dev/api/words?count=8&minLength=5&maxLength=14", {
-          cache: "no-store"
-        });
-        if (!randRes.ok) throw new Error("Random word request failed");
-        const randJson = await randRes.json();
-        const candidates = Array.isArray(randJson?.data) ? randJson.data : [];
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const entry = Array.isArray(json) ? json[0] : null;
+        if (!entry || !Array.isArray(entry.meanings) || entry.meanings.length === 0) return null;
 
-        const existingLower = new Set(getAllWords().map((w) => w.word.toLowerCase()));
-        for (const item of candidates) {
-          const rawWord = String(item?.word || "").trim();
-          if (!rawWord || !/^[a-zA-Z-]+$/.test(rawWord)) continue;
-          const cleanWord = rawWord.charAt(0).toUpperCase() + rawWord.slice(1).toLowerCase();
-          if (existingLower.has(cleanWord.toLowerCase())) continue;
+        const firstMeaningGroup = entry.meanings[0];
+        const firstDefObj = Array.isArray(firstMeaningGroup.definitions)
+          ? firstMeaningGroup.definitions.find((d) => d && d.definition) || firstMeaningGroup.definitions[0]
+          : null;
 
-          // Fetch definition, IPA phonetic, and example from Free Dictionary API
-          const dictRes = await fetch(
-            `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord.toLowerCase())}`
-          );
-          if (!dictRes.ok) continue;
-          const dictData = await dictRes.json();
-          const entry = Array.isArray(dictData) ? dictData[0] : null;
-          const meanings = Array.isArray(entry?.meanings) ? entry.meanings : [];
-          if (!meanings.length) continue;
+        if (!firstDefObj || !firstDefObj.definition) return null;
 
-          const firstMeaningGroup = meanings[0];
-          const firstDef = Array.isArray(firstMeaningGroup.definitions)
-            ? firstMeaningGroup.definitions[0]
-            : null;
-          if (!firstDef?.definition) continue;
+        const synonyms = Array.from(
+          new Set([
+            ...(Array.isArray(firstMeaningGroup.synonyms) ? firstMeaningGroup.synonyms : []),
+            ...(Array.isArray(firstDefObj.synonyms) ? firstDefObj.synonyms : [])
+          ])
+        ).slice(0, 4);
 
-          let exampleText = firstDef.example || "";
-          if (!exampleText) {
-            for (const mg of meanings) {
-              const foundEx = (mg.definitions || []).find((d) => d.example);
-              if (foundEx) {
-                exampleText = foundEx.example;
-                break;
-              }
-            }
-          }
+        const posRaw = firstMeaningGroup.partOfSpeech || 'word';
+        const posMap = { adjective: 'adj.', adverb: 'adv.', noun: 'noun', verb: 'verb' };
+        const pos = posMap[posRaw.toLowerCase()] || posRaw;
 
-          const phoneticText =
-            entry?.phonetic ||
-            (Array.isArray(entry?.phonetics)
-              ? (entry.phonetics.find((p) => p.text)?.text || "")
-              : "");
+        const displayWord = (entry.word || cleanWord).replace(/^\w/, (c) => c.toUpperCase());
+        const meaningText = firstDefObj.definition.trim();
+        const exampleText =
+          (firstDefObj.example && firstDefObj.example.trim()) ||
+          `"${displayWord}" appears naturally in clear, expressive prose.`;
 
-          const newWord = {
-            id: "online_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            word: cleanWord,
-            phonetic: phoneticText,
-            pos: item.partOfSpeech || firstMeaningGroup.partOfSpeech || "word",
-            meaning: firstDef.definition,
-            example: exampleText,
-            custom: true,
-            sourceType: "online"
-          };
+        return {
+          id: `w-dict-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          word: displayWord,
+          pos,
+          meaning: meaningText,
+          example: exampleText,
+          synonyms,
+          level: displayWord.length >= 10 ? 'Advanced' : displayWord.length >= 7 ? 'Intermediate' : 'Foundational',
+          source: 'online'
+        };
+      } catch (err) {
+        console.warn('Dictionary lookup failed:', err);
+        return null;
+      }
+    }
 
-          state.customWords.unshift(newWord);
-          saveState();
-          return newWord;
+    async function fetchRandomWordFromApi() {
+      try {
+        const res = await fetch('https://randomapi.dev/api/words?count=8');
+        if (!res.ok) return null;
+        const data = await res.json();
+        const candidates = Array.isArray(data)
+          ? data.map((item) => (typeof item === 'string' ? item : item && item.word)).filter(Boolean)
+          : Array.isArray(data?.words)
+          ? data.words.map((item) => (typeof item === 'string' ? item : item && item.word)).filter(Boolean)
+          : [];
+
+        const existingSet = new Set(getAllWords().map((w) => w.word.toLowerCase()));
+        for (const candidate of candidates) {
+          const wStr = String(candidate).trim().toLowerCase();
+          if (!/^[a-z]{4,16}$/.test(wStr) || existingSet.has(wStr)) continue;
+          const defined = await fetchDictionaryDefinition(wStr);
+          if (defined) return defined;
         }
         return null;
       } catch (err) {
-        console.warn("Online word lookup fallback to local pool:", err);
+        console.warn('Random word API failed:', err);
         return null;
+      }
+    }
+
+    function pickOfflineFallbackWord() {
+      const existingSet = new Set(getAllWords().map((w) => w.word.toLowerCase()));
+      const unused = OFFLINE_FALLBACK_WORDS.filter((w) => !existingSet.has(w.word.toLowerCase()));
+      const base = unused.length > 0 ? unused[0] : OFFLINE_FALLBACK_WORDS[Math.floor(Math.random() * OFFLINE_FALLBACK_WORDS.length)];
+      return {
+        ...base,
+        id: `w-fb-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`
+      };
+    }
+
+    async function handleLookupSpecificWord() {
+      const input = document.getElementById('lookup-word-input');
+      const btn = document.getElementById('btn-lookup-word');
+      const query = (input.value || '').trim();
+      if (!query) {
+        setLookupStatus('Enter a word to look up.', 'warn');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Looking up...';
+      setLookupStatus(`Looking up "${query}" via dictionaryapi.dev...`);
+
+      try {
+        const result = await fetchDictionaryDefinition(query);
+        if (!result) {
+          setLookupStatus(`No dictionary definition found for "${query}".`, 'warn');
+          return;
+        }
+
+        const existingIndex = state.customWords.findIndex(
+          (w) => w.word.toLowerCase() === result.word.toLowerCase()
+        );
+        if (existingIndex >= 0) {
+          state.customWords[existingIndex] = result;
+        } else {
+          state.customWords.unshift(result);
+        }
+
+        saveState();
+        renderAll();
+        input.value = '';
+        setLookupStatus(`Added "${result.word}" (${result.pos}) from online dictionary.`, 'success');
       } finally {
-        state.fetchingOnline = false;
-        updateFetchButtonState();
-      }
-    }
-
-    function updateFetchButtonState() {
-      const btn = document.getElementById("fetchOnlineBtn");
-      if (state.fetchingOnline) {
-        btn.disabled = true;
-        btn.textContent = "Fetching...";
-      } else if (!navigator.onLine) {
-        btn.disabled = true;
-        btn.textContent = "Offline Mode";
-      } else {
         btn.disabled = false;
-        btn.textContent = "+ Online Word";
+        btn.textContent = 'Look Up';
       }
     }
 
-    /* Notification Delivery (System + In-App Banner) */
-    async function deliverWordNotification(wordObj, reason = "Daily Vocabulary Drop") {
-      if (!wordObj) return;
-      state.currentWordId = wordObj.id;
-      state.settings.lastDropTimestamp = Date.now();
-      markSeen(wordObj.id);
+    async function handleDiscoverRandomOnline({ addQuietly = false } = {}) {
+      if (isFetchingOnline) return null;
+      isFetchingOnline = true;
 
-      state.history = [
-        { wordId: wordObj.id, deliveredAt: Date.now() },
-        ...state.history.filter((h) => h.wordId !== wordObj.id)
-      ];
+      const btn = document.getElementById('btn-discover-random-online');
+      const label = document.getElementById('discover-btn-label');
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = 'Fetching Online Word...';
+      setLookupStatus('Fetching random word via randomapi.dev + dictionaryapi.dev...');
+
+      try {
+        let wordObj = await fetchRandomWordFromApi();
+        if (!wordObj) {
+          wordObj = pickOfflineFallbackWord();
+          setLookupStatus(`Offline fallback used: added "${wordObj.word}".`, 'warn');
+        } else {
+          setLookupStatus(`Discovered "${wordObj.word}" (${wordObj.pos}) online.`, 'success');
+        }
+
+        const existingSet = new Set(getAllWords().map((w) => w.word.toLowerCase()));
+        if (!existingSet.has(wordObj.word.toLowerCase())) {
+          state.customWords.unshift(wordObj);
+        }
+
+        saveState();
+        renderAll();
+        return wordObj;
+      } finally {
+        isFetchingOnline = false;
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = 'Discover Random Word Online';
+      }
+    }
+
+    // =========================================================================
+    // 5. NO-REPEAT CYCLE TRACKING & WORD SELECTION
+    // =========================================================================
+    function getCycleStats() {
+      const pool = getEligibleWords();
+      const poolKeys = pool.map((w) => w.word.toLowerCase());
+      const seenSet = new Set(state.seenInCycle.map((s) => String(s).toLowerCase()));
+      const seenCount = poolKeys.filter((k) => seenSet.has(k)).length;
+      const unseenWords = pool.filter((w) => !seenSet.has(w.word.toLowerCase()));
+
+      return {
+        pool,
+        totalInPool: pool.length,
+        seenCount,
+        unseenWords,
+        cycleNumber: state.cycleNumber || 1
+      };
+    }
+
+    function recordWordSeenInCycle(wordObj) {
+      if (!wordObj || !wordObj.word) return;
+      const key = wordObj.word.trim().toLowerCase();
+      const seenSet = new Set(state.seenInCycle.map((s) => String(s).toLowerCase()));
+      if (!seenSet.has(key)) {
+        state.seenInCycle.push(key);
+      }
+
+      const pool = getEligibleWords();
+      const allPoolSeen = pool.length > 0 && pool.every((w) =>
+        state.seenInCycle.some((s) => String(s).toLowerCase() === w.word.toLowerCase())
+      );
+
+      if (allPoolSeen) {
+        state.cycleNumber = (state.cycleNumber || 1) + 1;
+        state.seenInCycle = [];
+      }
+    }
+
+    function resetNoRepeatCycle() {
+      state.seenInCycle = [];
+      state.cycleNumber = 1;
       saveState();
       renderAll();
-
-      showInAppToast(wordObj, reason);
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        const title = `${wordObj.word} (${wordObj.pos})`;
-        let body = wordObj.meaning;
-        if (state.settings.includeExample && wordObj.example) {
-          body += `\n"${wordObj.example}"`;
-        }
-
-        const options = {
-          body,
-          tag: "lexicon-daily-word",
-          renotify: true,
-          icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%236366f1'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='104' fill='%23ffffff'%3EL%3C/text%3E%3C/svg%3E"
-        };
-
-        try {
-          if ("serviceWorker" in navigator) {
-            const reg = await navigator.serviceWorker.getRegistration();
-            if (reg && reg.showNotification) {
-              await reg.showNotification(title, options);
-              return;
-            }
-          }
-          new Notification(title, options);
-        } catch (err) {
-          console.warn("System notification fallback:", err);
-        }
-      }
-    }
-
-    function showInAppToast(wordObj, reason) {
-      const stack = document.getElementById("toastStack");
-      const toast = document.createElement("div");
-      toast.className = "toast";
-      const favActive = isFavourite(wordObj.id);
-
-      toast.innerHTML = `
-        <div class="toast-header">
-          <span class="toast-badge">${escapeHTML(reason)}</span>
-          <div class="toast-actions">
-            <button class="fav-btn ${favActive ? "active" : ""}" style="width:30px;height:30px;font-size:0.95rem;" data-toast-fav="${wordObj.id}" title="Favourite">${favActive ? "♥" : "♡"}</button>
-            <button class="btn-ghost" style="padding:0.2rem 0.45rem;" data-toast-close>&times;</button>
-          </div>
-        </div>
-        <div>
-          <span class="toast-word">${escapeHTML(wordObj.word)}</span>
-          <span class="toast-pos">${escapeHTML(wordObj.pos)}</span>
-        </div>
-        <div class="toast-meaning">${escapeHTML(wordObj.meaning)}</div>
-      `;
-
-      toast.querySelector("[data-toast-close]").addEventListener("click", () => toast.remove());
-      toast.querySelector("[data-toast-fav]").addEventListener("click", (e) => {
-        toggleFavourite(wordObj.id);
-        const nowFav = isFavourite(wordObj.id);
-        e.currentTarget.classList.toggle("active", nowFav);
-        e.currentTarget.textContent = nowFav ? "♥" : "♡";
+      showInAppToast({
+        word: 'No-Repeat Cycle Reset',
+        pos: 'info',
+        meaning: 'Seen progress cleared; all words in your pool are available again starting at Cycle #1.',
+        level: 'Foundational'
       });
-
-      stack.prepend(toast);
-      setTimeout(() => {
-        if (toast.parentNode) toast.remove();
-      }, 9000);
     }
 
-    async function pickNextWord(onlyFavourites = false) {
+    function pickRandomWord(specificWordId = null) {
       const all = getAllWords();
-      const basePool = onlyFavourites
-        ? all.filter((w) => isFavourite(w.id))
-        : all;
-
-      const activePool = basePool.length ? basePool : all;
-      let unseen = activePool.filter((w) => !state.seenIds.includes(w.id));
-
-      // If all words in the cycle are seen, try fetching a fresh word online first
-      if (!unseen.length && !onlyFavourites && state.settings.autoFetchOnline) {
-        const fetched = await fetchOnlineWord();
-        if (fetched) return fetched;
+      if (specificWordId) {
+        const found = all.find((w) => w.id === specificWordId);
+        if (found) return found;
       }
 
-      // Otherwise start a fresh cycle across the pool without repeating the current word
-      if (!unseen.length) {
-        state.seenIds = state.currentWordId ? [state.currentWordId] : [];
-        unseen = activePool.filter((w) => w.id !== state.currentWordId);
-        if (!unseen.length) unseen = activePool;
+      const { pool, unseenWords } = getCycleStats();
+
+      // Auto-fetch online when pool is nearly exhausted (1 or fewer unseen words left)
+      if (state.autoFetchOnline && unseenWords.length <= 1 && !isFetchingOnline && navigator.onLine) {
+        handleDiscoverRandomOnline({ addQuietly: true });
       }
 
-      return unseen[Math.floor(Math.random() * unseen.length)];
+      if (unseenWords.length > 0) {
+        return unseenWords[Math.floor(Math.random() * unseenWords.length)];
+      }
+
+      // Start next cycle if none unseen remain in current pool
+      state.cycleNumber = (state.cycleNumber || 1) + 1;
+      state.seenInCycle = [];
+      return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    /* Scheduler */
-    function isWithinActiveHours() {
-      const now = new Date();
-      const currentMins = now.getHours() * 60 + now.getMinutes();
-      const [sh, sm] = state.settings.startTime.split(":").map(Number);
-      const [eh, em] = state.settings.endTime.split(":").map(Number);
-      const startMins = sh * 60 + sm;
-      const endMins = eh * 60 + em;
-
-      if (startMins <= endMins) {
-        return currentMins >= startMins && currentMins <= endMins;
+    // =========================================================================
+    // 6. WEB NOTIFICATIONS (SERVICE WORKER + FALLBACK) & IN-APP TOAST
+    // =========================================================================
+    function getNotificationPermissionStatus() {
+      if (!('Notification' in window)) {
+        return 'unsupported';
       }
-      return currentMins >= startMins || currentMins <= endMins;
+      return Notification.permission;
     }
 
-    async function checkScheduledDrop() {
-      updateScheduleStatusText();
-      if (state.settings.paused) return;
-      if (!isWithinActiveHours()) return;
-
-      const intervalMs = Number(state.settings.intervalMinutes) * 60 * 1000;
-      const elapsed = Date.now() - (state.settings.lastDropTimestamp || 0);
-      if (elapsed >= intervalMs) {
-        const useFavs = state.settings.source === "favourites";
-        const word = await pickNextWord(useFavs);
-        deliverWordNotification(word, "Scheduled Word Drop");
-      }
-    }
-
-    function updateScheduleStatusText() {
-      const el = document.getElementById("scheduleStatus");
-      if (state.settings.paused) {
-        el.textContent = "Scheduled drops are paused";
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showInAppToast({
+          word: 'Browser Notice',
+          pos: 'info',
+          meaning: 'Web Notifications are not supported in this browser/frame. Using in-app notification banners instead.',
+          level: 'Foundational'
+        });
+        renderPermissionStatus();
         return;
       }
-      if (!isWithinActiveHours()) {
-        el.textContent = `Quiet hours active (${state.settings.startTime} – ${state.settings.endTime})`;
-        return;
+
+      try {
+        const result = await Notification.requestPermission();
+        renderPermissionStatus();
+        if (result === 'granted') {
+          showInAppToast({
+            word: 'Notifications Enabled',
+            pos: 'ready',
+            meaning: 'Browser notifications are active. Each word drop displays the word, meaning, and example.',
+            level: 'Foundational'
+          });
+        } else if (result === 'denied') {
+          showInAppToast({
+            word: 'Permission Blocked',
+            pos: 'fallback',
+            meaning: 'Browser notifications are blocked. LexiconPulse will automatically show in-app notification banners.',
+            level: 'Foundational'
+          });
+        }
+      } catch (err) {
+        renderPermissionStatus();
+        showInAppToast({
+          word: 'In-App Fallback Active',
+          pos: 'notice',
+          meaning: 'Could not prompt for system notifications here; in-app banners will deliver your words.',
+          level: 'Foundational'
+        });
       }
-      const intervalMs = Number(state.settings.intervalMinutes) * 60 * 1000;
-      const nextAt = (state.settings.lastDropTimestamp || Date.now()) + intervalMs;
-      const minsLeft = Math.max(1, Math.ceil((nextAt - Date.now()) / 60000));
-      el.textContent = `Active • Next word drop in ~${minsLeft} min`;
     }
 
-    /* Rendering */
-    function createWordCardHTML(wordObj, extraMeta = "") {
-      const fav = isFavourite(wordObj.id);
-      const seenBadge = state.seenIds.includes(wordObj.id) ? "Seen" : "Unseen";
-      const originLabel = wordObj.sourceType === "online" ? "Online" : wordObj.custom ? "Custom" : "Curated";
-      return `
-        <article class="word-card">
-          <div>
-            <div class="word-card-head">
-              <div>
-                <div class="word-card-title">${escapeHTML(wordObj.word)}</div>
-                <div class="word-card-meta">${escapeHTML(wordObj.pos)} ${wordObj.phonetic ? "• " + escapeHTML(wordObj.phonetic) : ""} • ${seenBadge} ${extraMeta}</div>
-              </div>
-              <button class="fav-btn ${fav ? "active" : ""}" data-fav-id="${wordObj.id}" title="${fav ? "Remove from Favourites" : "Add to Favourites"}">
-                ${fav ? "♥" : "♡"}
-              </button>
-            </div>
-            <p class="word-card-meaning" style="margin-top:0.55rem;">${escapeHTML(wordObj.meaning)}</p>
-            ${wordObj.example ? `<p class="word-card-ex" style="margin-top:0.45rem;">"${escapeHTML(wordObj.example)}"</p>` : ""}
+    function showInAppToast(wordObj) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const isSystemNotice = ['info', 'ready', 'fallback', 'notice', 'tip'].includes(wordObj.pos);
+      const initialFav = !isSystemNotice && isWordFavourited(wordObj.word);
+
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter pointer-events-auto rounded-2xl bg-zinc-900 text-white border border-zinc-700/80 shadow-2xl p-4 space-y-1.5';
+      toast.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Word Drop • ${escapeHtml(wordObj.level || 'Vocabulary')}
+          </span>
+          <div class="flex items-center gap-1.5">
+            ${
+              !isSystemNotice
+                ? `<button type="button" class="toast-speak-btn inline-flex items-center text-xs px-1.5 py-0.5 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 hover:text-white transition cursor-pointer" title="Pronounce word">
+                    🔊
+                  </button>
+                  <button type="button" class="toast-fav-btn inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-lg border transition cursor-pointer ${
+                    initialFav
+                      ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
+                      : 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500'
+                  }">
+                    <span class="toast-fav-icon">${initialFav ? '♥' : '♡'}</span>
+                    <span class="toast-fav-text">${initialFav ? 'Favourited' : 'Favourite'}</span>
+                  </button>`
+                : ''
+            }
+            <button type="button" aria-label="Dismiss notification" class="dismiss-toast text-zinc-400 hover:text-white text-xs px-1.5 py-0.5 rounded cursor-pointer">
+              ✕
+            </button>
           </div>
-          <div class="word-card-actions">
-            <button class="btn-ghost" data-notify-id="${wordObj.id}">Notify Now</button>
-            ${wordObj.custom ? `<button class="btn-ghost" style="color:#fda4af;" data-delete-id="${wordObj.id}">Delete</button>` : `<span class="word-card-meta">${originLabel}</span>`}
-          </div>
-        </article>
+        </div>
+        <div class="font-serif text-lg font-semibold text-white leading-tight">
+          ${escapeHtml(wordObj.word)} <span class="font-sans text-xs font-normal italic text-zinc-400">(${escapeHtml(wordObj.pos)})</span>
+        </div>
+        <p class="text-sm text-zinc-200 leading-snug">
+          ${escapeHtml(wordObj.meaning)}
+        </p>
+        ${wordObj.example ? `<p class="text-xs italic text-zinc-400 leading-snug">"${escapeHtml(wordObj.example)}"</p>` : ''}
       `;
+
+      const removeToast = () => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 210);
+      };
+
+      const speakBtn = toast.querySelector('.toast-speak-btn');
+      if (speakBtn) {
+        speakBtn.addEventListener('click', () => pronounceWord(wordObj.word));
+      }
+
+      const favBtn = toast.querySelector('.toast-fav-btn');
+      if (favBtn) {
+        favBtn.addEventListener('click', () => {
+          const nowFav = toggleFavouriteWord(wordObj, { silentToast: true });
+          const iconEl = favBtn.querySelector('.toast-fav-icon');
+          const textEl = favBtn.querySelector('.toast-fav-text');
+          iconEl.textContent = nowFav ? '♥' : '♡';
+          textEl.textContent = nowFav ? 'Favourited' : 'Favourite';
+          favBtn.className = nowFav
+            ? 'toast-fav-btn inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-lg border transition cursor-pointer bg-rose-500/20 border-rose-400/60 text-rose-200'
+            : 'toast-fav-btn inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-lg border transition cursor-pointer bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500';
+        });
+      }
+
+      toast.querySelector('.dismiss-toast').addEventListener('click', removeToast);
+      container.prepend(toast);
+
+      while (container.children.length > 3) {
+        container.lastElementChild.remove();
+      }
+
+      setTimeout(removeToast, 7500);
     }
 
-    function bindCardEvents(container) {
-      container.querySelectorAll("[data-fav-id]").forEach((btn) => {
-        btn.addEventListener("click", () => toggleFavourite(btn.dataset.favId));
+    async function showSystemOrServiceWorkerNotification(title, body, tag) {
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(title, {
+              body,
+              tag,
+              renotify: true
+            });
+            return true;
+          }
+        } catch (_) {
+          // Fall through to standard Notification constructor
+        }
+      }
+
+      const notif = new Notification(title, {
+        body,
+        tag,
+        renotify: true
       });
-      container.querySelectorAll("[data-notify-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const w = getWordById(btn.dataset.notifyId);
-          deliverWordNotification(w, "Word Preview");
-        });
+      notif.onclick = () => {
+        window.focus();
+        switchTab('dispatch');
+        notif.close();
+      };
+      return true;
+    }
+
+    async function deliverWordNotification(wordObj, { manual = false } = {}) {
+      const nowIso = new Date().toISOString();
+      const title = `${wordObj.word} (${wordObj.pos})`;
+      const body = wordObj.example
+        ? `${wordObj.meaning} — "${wordObj.example}"`
+        : wordObj.meaning;
+      const tag = `lexiconpulse-${wordObj.id}-${Date.now()}`;
+
+      let sentBrowserNotification = false;
+      const perm = getNotificationPermissionStatus();
+
+      if (perm === 'granted') {
+        try {
+          sentBrowserNotification = await showSystemOrServiceWorkerNotification(title, body, tag);
+        } catch (err) {
+          console.warn('Browser Notification call failed; falling back to in-app banner.', err);
+          sentBrowserNotification = false;
+        }
+      }
+
+      if (!sentBrowserNotification || state.alwaysShowToast || manual) {
+        showInAppToast(wordObj);
+      }
+
+      recordWordSeenInCycle(wordObj);
+
+      const existingSaved = state.history.some(
+        (item) => item.word.toLowerCase() === wordObj.word.toLowerCase() && item.saved
+      );
+      const historyEntry = {
+        ...wordObj,
+        dispatchedAt: nowIso,
+        saved: existingSaved
+      };
+
+      state.history.unshift(historyEntry);
+      if (state.history.length > 200) {
+        state.history = state.history.slice(0, 200);
+      }
+      state.lastDispatchTimestamp = nowIso;
+      saveState();
+
+      renderAll();
+    }
+
+    function sendWordNow(specificWordId = null) {
+      const word = pickRandomWord(specificWordId);
+      if (!word) return;
+      deliverWordNotification(word, { manual: true });
+    }
+
+    // =========================================================================
+    // 7. SCHEDULER ENGINE (Active Window + Interval + Pause/Resume)
+    // =========================================================================
+    function computeNextDropDate() {
+      if (state.paused) return null;
+      const intervalMs = getEffectiveIntervalMinutes() * 60 * 1000;
+      const baseMs = state.lastDispatchTimestamp ? new Date(state.lastDispatchTimestamp).getTime() : Date.now();
+      let candidate = new Date(baseMs + intervalMs);
+      const now = new Date();
+      if (candidate.getTime() <= now.getTime()) {
+        candidate = new Date(now.getTime() + intervalMs);
+      }
+
+      const startMin = parseTimeToMinutes(state.activeStart);
+      const endMin = parseTimeToMinutes(state.activeEnd);
+      if (startMin !== null && endMin !== null && !isWithinActiveWindow(candidate)) {
+        const nextStart = new Date(candidate);
+        nextStart.setHours(Math.floor(startMin / 60), startMin % 60, 0, 0);
+        if (nextStart.getTime() <= candidate.getTime()) {
+          nextStart.setDate(nextStart.getDate() + 1);
+        }
+        return nextStart;
+      }
+
+      return candidate;
+    }
+
+    function checkScheduledDrop() {
+      if (state.paused) return;
+      const now = new Date();
+      if (!isWithinActiveWindow(now)) return;
+
+      const intervalMs = getEffectiveIntervalMinutes() * 60 * 1000;
+      const lastMs = state.lastDispatchTimestamp ? new Date(state.lastDispatchTimestamp).getTime() : 0;
+
+      if (!lastMs || now.getTime() - lastMs >= intervalMs) {
+        const word = pickRandomWord();
+        if (word) {
+          deliverWordNotification(word, { manual: false });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING FUNCTIONS
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        const isFavTab = btn.dataset.tab === 'favourites';
+        if (isCurrent) {
+          btn.className =
+            'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-zinc-900 text-white inline-flex items-center gap-1.5';
+        } else {
+          btn.className = isFavTab
+            ? 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-white text-zinc-700 hover:bg-rose-50/60 border border-zinc-200/70 inline-flex items-center gap-1.5'
+            : 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap cursor-pointer bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200/70 inline-flex items-center gap-1.5';
+        }
       });
-      container.querySelectorAll("[data-delete-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.deleteId;
-          state.customWords = state.customWords.filter((w) => w.id !== id);
-          state.favourites = state.favourites.filter((f) => f !== id);
-          state.history = state.history.filter((h) => h.wordId !== id);
-          state.seenIds = state.seenIds.filter((s) => s !== id);
-          saveState();
-          renderAll();
-        });
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
       });
+    }
+
+    function renderPermissionStatus() {
+      const badge = document.getElementById('perm-badge');
+      const perm = getNotificationPermissionStatus();
+
+      if (perm === 'granted') {
+        badge.textContent = 'Granted';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      } else if (perm === 'denied') {
+        badge.textContent = 'Denied (In-App Fallback)';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900';
+      } else if (perm === 'unsupported') {
+        badge.textContent = 'Unsupported (In-App Fallback)';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-200 text-zinc-700';
+      } else {
+        badge.textContent = 'Not Requested Yet';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800';
+      }
+    }
+
+    function renderScheduleControls() {
+      const pauseLabel = document.getElementById('pause-label');
+      const pauseIcon = document.getElementById('pause-icon');
+      const statusBadge = document.getElementById('schedule-status-badge');
+
+      if (state.paused) {
+        pauseLabel.textContent = 'Resume Drops';
+        pauseIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-700" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Paused`;
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70';
+      } else {
+        pauseLabel.textContent = 'Pause Drops';
+        pauseIcon.innerHTML = `<svg class="w-4 h-4 text-zinc-700" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+        const inWindow = isWithinActiveWindow(new Date());
+        statusBadge.innerHTML = inWindow
+          ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Active • In Window`
+          : `<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>Active • Outside Window`;
+        statusBadge.className = inWindow
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200/70';
+      }
+
+      document.querySelectorAll('.interval-preset').forEach((btn) => {
+        const isSelected = btn.dataset.interval === state.intervalPreset;
+        btn.className = isSelected
+          ? 'interval-preset px-3 py-2.5 rounded-xl border-2 border-amber-600 bg-amber-50/60 text-zinc-900 text-sm font-medium transition cursor-pointer text-left'
+          : 'interval-preset px-3 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-sm font-medium transition cursor-pointer text-left';
+      });
+
+      const customBox = document.getElementById('custom-interval-box');
+      const customInput = document.getElementById('custom-interval-minutes');
+      customInput.value = state.customMinutes;
+      if (state.intervalPreset === 'custom') {
+        customBox.classList.remove('hidden');
+        customBox.classList.add('flex');
+      } else {
+        customBox.classList.add('hidden');
+        customBox.classList.remove('flex');
+      }
+
+      document.getElementById('active-start').value = state.activeStart;
+      document.getElementById('active-end').value = state.activeEnd;
+      document.getElementById('difficulty-filter').value = state.difficulty;
+      document.getElementById('always-show-toast').checked = Boolean(state.alwaysShowToast);
+      document.getElementById('auto-fetch-online').checked = Boolean(state.autoFetchOnline);
+
+      const cycleStats = getCycleStats();
+      document.getElementById('cycle-status-text').textContent =
+        `Seen ${cycleStats.seenCount} of ${cycleStats.totalInPool} in pool • Cycle #${cycleStats.cycleNumber}`;
+
+      document.getElementById('stat-est-drops').textContent = `~${estimateDropsPerDay()} words`;
+
+      const nextDrop = computeNextDropDate();
+      document.getElementById('stat-next-drop').textContent = nextDrop ? formatClockTime(nextDrop) : 'Paused';
+
+      const deliveredToday = state.history.filter((h) => isSameLocalDay(h.dispatchedAt)).length;
+      document.getElementById('stat-delivered-today').textContent = `${deliveredToday} word${deliveredToday === 1 ? '' : 's'}`;
+    }
+
+    function renderPreviewCard() {
+      const words = getAllWords();
+      if (words.length === 0) return;
+      const idx = state.previewIndex % words.length;
+      const w = words[idx];
+      document.getElementById('preview-notif-title').textContent = `${w.word} (${w.pos})`;
+      document.getElementById('preview-notif-body').textContent = w.example
+        ? `${w.meaning} — "${w.example}"`
+        : w.meaning;
     }
 
     function renderSpotlight() {
-      const w = getWordById(state.currentWordId);
-      const totalWords = getAllWords().length;
-      const seenCount = state.seenIds.filter((id) => getAllWords().some((x) => x.id === id)).length;
+      const latest = state.history[0] || getAllWords()[0];
+      const container = document.getElementById('spotlight-content');
+      const timeEl = document.getElementById('spotlight-time');
+      const speakBtn = document.getElementById('btn-spotlight-speak');
+      const favBtn = document.getElementById('btn-spotlight-fav');
+      const favIcon = document.getElementById('spotlight-fav-icon');
+      const favLabel = document.getElementById('spotlight-fav-label');
+      const saveBtn = document.getElementById('btn-spotlight-save');
+      const saveLabel = document.getElementById('spotlight-save-label');
 
-      document.getElementById("cycleBadge").textContent = `Cycle: ${seenCount} / ${totalWords} seen`;
-      document.getElementById("spotlightWord").textContent = w.word;
-      document.getElementById("spotlightPhonetic").textContent = w.phonetic || "";
-      document.getElementById("spotlightPos").textContent = w.pos;
-      document.getElementById("spotlightMeaning").textContent = w.meaning;
-      const exEl = document.getElementById("spotlightExample");
-      if (w.example) {
-        exEl.style.display = "block";
-        exEl.textContent = `"${w.example}"`;
-      } else {
-        exEl.style.display = "none";
-      }
+      if (!latest) return;
 
-      const favBtn = document.getElementById("spotlightFavBtn");
-      const fav = isFavourite(w.id);
-      favBtn.classList.toggle("active", fav);
-      favBtn.textContent = fav ? "♥" : "♡";
+      timeEl.textContent = latest.dispatchedAt ? `Sent ${formatShortDateTime(latest.dispatchedAt)}` : 'Sample preview';
+      speakBtn.dataset.word = latest.word;
+
+      const isFav = isWordFavourited(latest.word);
+      favIcon.textContent = isFav ? '♥' : '♡';
+      favLabel.textContent = isFav ? 'Favourited' : 'Add to Favourites';
+      favBtn.className = isFav
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-xs sm:text-sm font-semibold text-rose-800 shadow-xs transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-zinc-200 hover:bg-rose-50 hover:border-rose-200 text-xs sm:text-sm font-semibold text-zinc-800 transition cursor-pointer';
+      favBtn.dataset.word = latest.word;
+
+      const isSaved = state.history.some((h) => h.word.toLowerCase() === latest.word.toLowerCase() && h.saved);
+      saveLabel.textContent = isSaved ? 'Saved in Review' : 'Save to Review';
+      saveBtn.className = isSaved
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-xs font-medium text-zinc-800 transition cursor-pointer';
+      saveBtn.dataset.word = latest.word;
+
+      const synsHtml = (latest.synonyms || [])
+        .map((s) => `<span class="px-2.5 py-0.5 rounded-full text-xs bg-zinc-100 text-zinc-700">${escapeHtml(s)}</span>`)
+        .join('');
+
+      container.innerHTML = `
+        <div class="md:col-span-5 space-y-2">
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-zinc-900">${escapeHtml(latest.word)}</h3>
+            <span class="text-sm italic text-zinc-500">${escapeHtml(latest.pos)}</span>
+          </div>
+          <div class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-stone-100 text-stone-700">
+            ${escapeHtml(latest.level)}
+          </div>
+          <div class="pt-2 flex flex-wrap gap-1.5">
+            ${synsHtml}
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-3">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Concise Meaning</div>
+            <p class="text-base sm:text-lg text-zinc-900 font-medium mt-0.5 leading-snug">${escapeHtml(latest.meaning)}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">In a Sentence</div>
+            <p class="text-sm italic text-zinc-700">"${escapeHtml(latest.example)}"</p>
+          </div>
+        </div>
+      `;
     }
 
     function renderFavourites() {
-      const query = document.getElementById("favSearch").value.trim().toLowerCase();
-      const all = getAllWords();
-      const favWords = state.favourites
-        .map((id) => all.find((w) => w.id === id))
-        .filter(Boolean)
-        .filter(
-          (w) =>
-            !query ||
-            w.word.toLowerCase().includes(query) ||
-            w.meaning.toLowerCase().includes(query)
-        );
+      const listEl = document.getElementById('favourites-list');
+      const navFavCount = document.getElementById('nav-fav-count');
+      const searchInput = document.getElementById('favourites-search');
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
-      document.getElementById("favCountBadge").textContent = state.favourites.length;
-      const list = document.getElementById("favouritesList");
+      const favWords = getFavouriteWordObjects();
+      if (navFavCount) {
+        navFavCount.textContent = String(favWords.length);
+      }
 
-      if (!favWords.length) {
-        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No favourite words yet. Tap the ♡ heart on any word card or notification to save it here.</div>`;
+      const filtered = query
+        ? favWords.filter(
+            (w) =>
+              w.word.toLowerCase().includes(query) ||
+              (w.meaning || '').toLowerCase().includes(query) ||
+              (w.synonyms || []).some((s) => s.toLowerCase().includes(query))
+          )
+        : favWords;
+
+      if (favWords.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center rounded-2xl border border-dashed border-rose-200 bg-rose-50/30">
+            <div class="text-2xl text-rose-500 mb-1">♡</div>
+            <p class="font-serif text-lg text-zinc-800">No favourite words yet</p>
+            <p class="text-sm text-zinc-500 mt-1 max-w-md mx-auto">
+              Tap <span class="font-medium text-zinc-700">Add to Favourites</span> on any word card, notification banner, or use the quick bar above to add your own.
+            </p>
+          </div>
+        `;
         return;
       }
 
-      list.innerHTML = favWords.map((w) => createWordCardHTML(w)).join("");
-      bindCardEvents(list);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full py-10 text-center rounded-2xl border border-dashed border-zinc-200 bg-stone-50/50">
+            <p class="font-serif text-base text-zinc-700">No favourite words match "${escapeHtml(query)}"</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((item) => {
+          const synsHtml = (item.synonyms || [])
+            .slice(0, 4)
+            .map((s) => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-stone-100 text-zinc-600">${escapeHtml(s)}</span>`)
+            .join('');
+
+          return `
+            <article class="rounded-2xl border border-rose-200/70 bg-white p-4 sm:p-5 flex flex-col justify-between gap-3 hover:border-rose-300 transition shadow-2xs">
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-baseline gap-2">
+                      <h4 class="font-serif text-xl font-semibold text-zinc-900">${escapeHtml(item.word)}</h4>
+                      <span class="text-xs text-zinc-500 italic">${escapeHtml(item.pos || 'word')}</span>
+                    </div>
+                    <span class="inline-block mt-0.5 text-[11px] font-medium text-zinc-500">${escapeHtml(item.level || 'Intermediate')}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-speak-word="${escapeHtml(item.word)}"
+                      title="Pronounce"
+                      class="speak-word-btn px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-zinc-700 text-xs transition cursor-pointer"
+                    >
+                      🔊
+                    </button>
+                    <button
+                      type="button"
+                      data-fav-toggle="${escapeHtml(item.word)}"
+                      title="Remove from Favourites"
+                      class="toggle-fav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition cursor-pointer"
+                    >
+                      <span>♥</span> Remove
+                    </button>
+                  </div>
+                </div>
+
+                <p class="text-sm text-zinc-800 leading-snug pt-1">${escapeHtml(item.meaning)}</p>
+                ${item.example ? `<p class="text-xs italic text-zinc-500">"${escapeHtml(item.example)}"</p>` : ''}
+                ${synsHtml ? `<div class="flex flex-wrap gap-1 pt-1">${synsHtml}</div>` : ''}
+              </div>
+
+              <div class="flex items-center justify-between pt-2.5 border-t border-zinc-100">
+                <span class="text-[11px] text-zinc-400">Saved in Favourites</span>
+                <button
+                  type="button"
+                  data-notify-fav-word="${escapeHtml(item.word)}"
+                  class="notify-fav-btn text-xs font-semibold text-amber-800 hover:text-amber-950 underline underline-offset-2 cursor-pointer"
+                >
+                  Send Drop Now
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
     }
 
-    function renderPool() {
-      const query = document.getElementById("poolSearch").value.trim().toLowerCase();
-      const filter = document.getElementById("poolFilter").value;
-      let words = getAllWords();
-
-      if (filter === "custom") words = words.filter((w) => w.custom);
-      if (filter === "fav") words = words.filter((w) => isFavourite(w.id));
-      if (query) {
-        words = words.filter(
-          (w) =>
-            w.word.toLowerCase().includes(query) ||
-            w.meaning.toLowerCase().includes(query)
-        );
-      }
-
-      document.getElementById("poolCountBadge").textContent = getAllWords().length;
-      const list = document.getElementById("poolList");
-      if (!words.length) {
-        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No matching words found.</div>`;
+    function renderFavPracticeDeck() {
+      const box = document.getElementById('fav-practice-box');
+      if (!favPracticeSession.active || favPracticeSession.cards.length === 0) {
+        box.classList.add('hidden');
         return;
       }
-      list.innerHTML = words.map((w) => createWordCardHTML(w)).join("");
-      bindCardEvents(list);
+      box.classList.remove('hidden');
+
+      const card = favPracticeSession.cards[favPracticeSession.index];
+      document.getElementById('fav-practice-progress').textContent = `${favPracticeSession.index + 1} / ${favPracticeSession.cards.length}`;
+
+      const revealHtml = favPracticeSession.revealed
+        ? `
+          <p class="text-base text-zinc-900 font-medium">${escapeHtml(card.meaning)}</p>
+          ${card.example ? `<p class="text-sm italic text-zinc-600">"${escapeHtml(card.example)}"</p>` : ''}
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${(card.synonyms || []).map((s) => `<span class="px-2 py-0.5 text-xs rounded-full bg-white border border-rose-200 text-zinc-700">${escapeHtml(s)}</span>`).join('')}
+          </div>
+        `
+        : `<p class="text-sm text-rose-900/75 italic">Try recalling the definition first, then tap "Reveal Meaning & Example".</p>`;
+
+      document.getElementById('fav-practice-body').innerHTML = `
+        <div class="flex items-baseline gap-2">
+          <h4 class="font-serif text-2xl font-semibold text-zinc-900">${escapeHtml(card.word)}</h4>
+          <span class="text-xs italic text-zinc-500">${escapeHtml(card.pos || 'word')}</span>
+        </div>
+        ${revealHtml}
+      `;
+    }
+
+    function toggleSaveWordByName(wordName) {
+      const targetLower = wordName.toLowerCase();
+      let foundInHistory = false;
+      let nextSavedState = true;
+
+      state.history.forEach((item) => {
+        if (item.word.toLowerCase() === targetLower) {
+          if (!foundInHistory) {
+            nextSavedState = !item.saved;
+            foundInHistory = true;
+          }
+          item.saved = nextSavedState;
+        }
+      });
+
+      if (!foundInHistory) {
+        const wordObj = getAllWords().find((w) => w.word.toLowerCase() === targetLower);
+        if (wordObj) {
+          state.history.unshift({
+            ...wordObj,
+            dispatchedAt: new Date().toISOString(),
+            saved: true
+          });
+        }
+      }
+
+      saveState();
+      renderAll();
     }
 
     function renderHistory() {
-      document.getElementById("historyCountBadge").textContent = state.history.length;
-      const list = document.getElementById("historyList");
-      if (!state.history.length) {
-        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No words dropped yet. Click <strong>Send Word Now</strong> above to receive your first notification!</div>`;
+      const listEl = document.getElementById('history-list');
+      const allCountEl = document.getElementById('count-all-seen');
+      const savedCountEl = document.getElementById('count-saved-words');
+      const navHistoryCount = document.getElementById('nav-history-count');
+
+      const savedWordsSet = new Set(
+        state.history.filter((h) => h.saved).map((h) => h.word.toLowerCase())
+      );
+
+      allCountEl.textContent = String(state.history.length);
+      savedCountEl.textContent = String(savedWordsSet.size);
+      navHistoryCount.textContent = String(state.history.length);
+
+      document.querySelectorAll('.history-filter-btn').forEach((btn) => {
+        const isAll = btn.id === 'filter-all-history';
+        const active = (isAll && historyFilter === 'all') || (!isAll && historyFilter === 'saved');
+        btn.className = active
+          ? 'history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white cursor-pointer'
+          : 'history-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer';
+      });
+
+      const items = historyFilter === 'saved'
+        ? state.history.filter((h) => h.saved)
+        : state.history;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full py-12 text-center rounded-2xl border border-dashed border-zinc-200 bg-stone-50/50">
+            <p class="font-serif text-lg text-zinc-700">No words in this view yet</p>
+            <p class="text-sm text-zinc-500 mt-1">Click "Send Word Notification Now" or save words you want to review later.</p>
+          </div>
+        `;
         return;
       }
 
-      list.innerHTML = state.history
+      listEl.innerHTML = items
         .map((item) => {
-          const w = getWordById(item.wordId);
-          const timeStr = new Date(item.deliveredAt).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit"
-          });
-          return createWordCardHTML(w, `• ${timeStr}`);
+          const isFav = isWordFavourited(item.word);
+          return `
+          <article class="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-5 flex flex-col justify-between gap-3 hover:border-amber-300 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-serif text-xl font-semibold text-zinc-900">${escapeHtml(item.word)}</h4>
+                  <span class="text-xs text-zinc-500 italic">${escapeHtml(item.pos)} • ${escapeHtml(item.level)}</span>
+                </div>
+                <span class="text-[11px] font-mono text-zinc-400">${escapeHtml(formatShortDateTime(item.dispatchedAt))}</span>
+              </div>
+              <p class="text-sm text-zinc-800 leading-snug pt-1">${escapeHtml(item.meaning)}</p>
+              <p class="text-xs italic text-zinc-500">"${escapeHtml(item.example)}"</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-speak-word="${escapeHtml(item.word)}"
+                  class="speak-word-btn text-xs font-medium px-2 py-1 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition cursor-pointer"
+                  title="Pronounce"
+                >
+                  🔊
+                </button>
+                <button
+                  type="button"
+                  data-fav-toggle="${escapeHtml(item.word)}"
+                  class="toggle-fav-btn text-xs font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1 ${
+                    isFav
+                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                      : 'bg-zinc-100 text-zinc-700 hover:bg-rose-50 hover:text-rose-700'
+                  }"
+                >
+                  <span>${isFav ? '♥' : '♡'}</span> ${isFav ? 'Favourited' : 'Favourite'}
+                </button>
+                <button
+                  type="button"
+                  data-toggle-save="${escapeHtml(item.word)}"
+                  class="toggle-save-btn text-xs font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                    item.saved
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                  }"
+                >
+                  ${item.saved ? '★ Saved' : '☆ Save'}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                data-resend-id="${escapeHtml(item.id)}"
+                class="resend-word-btn text-xs font-medium text-amber-800 hover:text-amber-950 underline underline-offset-2 cursor-pointer"
+              >
+                Re-send Drop
+              </button>
+            </div>
+          </article>
+        `;
         })
-        .join("");
-      bindCardEvents(list);
+        .join('');
     }
 
-    function syncControls() {
-      document.getElementById("intervalSelect").value = String(state.settings.intervalMinutes);
-      document.getElementById("sourceSelect").value = state.settings.source;
-      document.getElementById("startTimeInput").value = state.settings.startTime;
-      document.getElementById("endTimeInput").value = state.settings.endTime;
-      document.getElementById("includeExampleCheck").checked = Boolean(state.settings.includeExample);
-      document.getElementById("autoFetchOnlineCheck").checked = Boolean(state.settings.autoFetchOnline);
-      document.getElementById("pauseToggleBtn").textContent = state.settings.paused
-        ? "Resume Drops"
-        : "Pause Drops";
-
-      const permBanner = document.getElementById("permBanner");
-      if (!("Notification" in window) || Notification.permission === "granted") {
-        permBanner.classList.add("hidden");
-      } else {
-        permBanner.classList.remove("hidden");
+    function renderReviewDeck() {
+      const box = document.getElementById('review-deck-box');
+      if (!reviewSession.active || reviewSession.cards.length === 0) {
+        box.classList.add('hidden');
+        return;
       }
-      updateScheduleStatusText();
-      updateFetchButtonState();
+      box.classList.remove('hidden');
+
+      const card = reviewSession.cards[reviewSession.index];
+      document.getElementById('review-progress').textContent = `${reviewSession.index + 1} / ${reviewSession.cards.length}`;
+
+      const revealHtml = reviewSession.revealed
+        ? `
+          <p class="text-base text-zinc-900 font-medium">${escapeHtml(card.meaning)}</p>
+          <p class="text-sm italic text-zinc-600">"${escapeHtml(card.example)}"</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${(card.synonyms || []).map((s) => `<span class="px-2 py-0.5 text-xs rounded-full bg-white border border-amber-200 text-zinc-700">${escapeHtml(s)}</span>`).join('')}
+          </div>
+        `
+        : `<p class="text-sm text-amber-900/70 italic">Click "Reveal Full Context" to check the meaning and example sentence.</p>`;
+
+      document.getElementById('review-card-body').innerHTML = `
+        <div class="flex items-baseline gap-2">
+          <h4 class="font-serif text-2xl font-semibold text-zinc-900">${escapeHtml(card.word)}</h4>
+          <span class="text-xs italic text-zinc-500">${escapeHtml(card.pos)}</span>
+        </div>
+        ${revealHtml}
+      `;
+    }
+
+    function renderLexicon() {
+      const listEl = document.getElementById('lexicon-list');
+      const navCountEl = document.getElementById('nav-lexicon-count');
+      const query = (document.getElementById('lexicon-search').value || '').trim().toLowerCase();
+
+      const all = getAllWords();
+      navCountEl.textContent = String(all.length);
+
+      const filtered = query
+        ? all.filter(
+            (w) =>
+              w.word.toLowerCase().includes(query) ||
+              w.meaning.toLowerCase().includes(query) ||
+              (w.synonyms || []).some((s) => s.toLowerCase().includes(query))
+          )
+        : all;
+
+      listEl.innerHTML = filtered
+        .map((w) => {
+          const isFav = isWordFavourited(w.word);
+          const badge =
+            w.source === 'online'
+              ? '<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-100 text-amber-900">Online</span>'
+              : w.source === 'custom'
+              ? '<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-sky-100 text-sky-900">Custom</span>'
+              : '<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-zinc-100 text-zinc-600">Curated</span>';
+
+          const deleteBtn =
+            w.source !== 'builtin'
+              ? `<button type="button" data-delete-word="${escapeHtml(w.id)}" class="delete-custom-btn text-xs text-rose-600 hover:underline cursor-pointer">Remove</button>`
+              : '';
+
+          return `
+            <div class="p-4 rounded-xl border ${isFav ? 'border-rose-200 bg-rose-50/15' : 'border-zinc-200/80 bg-white'} hover:border-zinc-300 transition space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-serif text-lg font-semibold text-zinc-900">${escapeHtml(w.word)}</span>
+                  <span class="text-xs italic text-zinc-500">${escapeHtml(w.pos)}</span>
+                  <span class="text-xs text-zinc-400">• ${escapeHtml(w.level)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${badge}
+                  ${deleteBtn}
+                  <button
+                    type="button"
+                    data-speak-word="${escapeHtml(w.word)}"
+                    title="Pronounce"
+                    class="speak-word-btn px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-zinc-700 text-xs transition cursor-pointer"
+                  >
+                    🔊
+                  </button>
+                  <button
+                    type="button"
+                    data-fav-toggle="${escapeHtml(w.word)}"
+                    title="${isFav ? 'Remove from Favourites' : 'Add to Favourites'}"
+                    class="toggle-fav-btn px-2.5 py-1 rounded-lg border text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1 ${
+                      isFav
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-white border-zinc-200 text-zinc-700 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700'
+                    }"
+                  >
+                    <span>${isFav ? '♥' : '♡'}</span>
+                    <span class="hidden sm:inline">${isFav ? 'Favourited' : 'Favourite'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-send-word-id="${escapeHtml(w.id)}"
+                    class="send-specific-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium cursor-pointer"
+                  >
+                    Notify Now
+                  </button>
+                </div>
+              </div>
+              <p class="text-sm text-zinc-700">${escapeHtml(w.meaning)}</p>
+            </div>
+          `;
+        })
+        .join('');
     }
 
     function renderAll() {
+      renderPermissionStatus();
+      renderScheduleControls();
+      renderPreviewCard();
       renderSpotlight();
       renderFavourites();
-      renderPool();
+      renderFavPracticeDeck();
       renderHistory();
-      syncControls();
+      renderReviewDeck();
+      renderLexicon();
     }
 
-    /* Flashcard Practice */
-    function startFlashPractice() {
-      const all = getAllWords();
-      const deck = state.favourites.map((id) => all.find((w) => w.id === id)).filter(Boolean);
-      if (!deck.length) {
-        alert("Add at least one word to your Favourites first!");
-        return;
-      }
-      state.flashDeck = deck.sort(() => Math.random() - 0.5);
-      state.flashIndex = 0;
-      document.getElementById("flashcardBox").classList.remove("hidden");
-      renderFlashcard();
-    }
-
-    function renderFlashcard() {
-      const card = state.flashDeck[state.flashIndex];
-      document.getElementById("flashCounter").textContent = `Card ${state.flashIndex + 1} of ${state.flashDeck.length}`;
-      document.getElementById("flashWord").textContent = card.word;
-      document.getElementById("flashPos").textContent = `${card.pos} ${card.phonetic || ""}`;
-      document.getElementById("flashMeaning").textContent = card.meaning;
-      document.getElementById("flashExample").textContent = card.example ? `"${card.example}"` : "";
-      document.getElementById("flashAnswer").style.display = "none";
-    }
-
-    /* Event Listeners */
-    document.getElementById("enableNotifBtn").addEventListener("click", async () => {
-      if (!("Notification" in window)) return;
-      const perm = await Notification.requestPermission();
-      syncControls();
-      if (perm === "granted") {
-        deliverWordNotification(getWordById(state.currentWordId), "Notifications Enabled");
-      }
-    });
-
-    document.getElementById("sendNowBtn").addEventListener("click", async () => {
-      const useFavs = state.settings.source === "favourites";
-      const next = await pickNextWord(useFavs);
-      deliverWordNotification(next, "Instant Word Drop");
-    });
-
-    document.getElementById("fetchOnlineBtn").addEventListener("click", async () => {
-      const fetched = await fetchOnlineWord();
-      if (fetched) {
-        deliverWordNotification(fetched, "Fresh Online Word");
-      } else {
-        const fallback = await pickNextWord(false);
-        deliverWordNotification(fallback, "Offline Pool Fallback");
-      }
-    });
-
-    document.getElementById("nextWordBtn").addEventListener("click", async () => {
-      const next = await pickNextWord(false);
-      state.currentWordId = next.id;
-      markSeen(next.id);
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("resetCycleBtn").addEventListener("click", () => {
-      resetCycle(true);
-    });
-
-    document.getElementById("spotlightFavBtn").addEventListener("click", () => {
-      toggleFavourite(state.currentWordId);
-    });
-
-    document.getElementById("speakSpotlightBtn").addEventListener("click", () => {
-      if ("speechSynthesis" in window) {
-        const w = getWordById(state.currentWordId);
-        const utter = new SpeechSynthesisUtterance(w.word);
-        utter.rate = 0.92;
-        speechSynthesis.speak(utter);
-      }
-    });
-
-    document.getElementById("pauseToggleBtn").addEventListener("click", () => {
-      state.settings.paused = !state.settings.paused;
-      saveState();
-      syncControls();
-    });
-
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    // =========================================================================
+    // 9. EVENT LISTENERS & PWA / SERVICE WORKER REGISTRATION
+    // =========================================================================
+    function bindEvents() {
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-    });
 
-    // Quick Add Favourite
-    document.getElementById("quickFavForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const word = document.getElementById("qfWord").value.trim();
-      const pos = document.getElementById("qfPos").value.trim() || "noun";
-      const meaning = document.getElementById("qfMeaning").value.trim();
-      const example = document.getElementById("qfExample").value.trim();
-      if (!word || !meaning) return;
+      // Header quick actions
+      document.getElementById('btn-send-now').addEventListener('click', () => sendWordNow());
 
-      const id = "custom_" + Date.now();
-      state.customWords.unshift({ id, word, phonetic: "", pos, meaning, example, custom: true, sourceType: "custom" });
-      state.favourites.unshift(id);
-      saveState();
-      e.target.reset();
-      document.getElementById("qfPos").value = "noun";
-      renderAll();
-    });
+      document.getElementById('btn-pause-toggle').addEventListener('click', () => {
+        state.paused = !state.paused;
+        saveState();
+        renderScheduleControls();
+      });
 
-    // Full Custom Word Form
-    document.getElementById("customWordForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const word = document.getElementById("cwWord").value.trim();
-      const phonetic = document.getElementById("cwPhonetic").value.trim();
-      const pos = document.getElementById("cwPos").value;
-      const meaning = document.getElementById("cwMeaning").value.trim();
-      const example = document.getElementById("cwExample").value.trim();
-      const addFav = document.getElementById("cwAddFav").checked;
-      if (!word || !meaning) return;
-
-      const newWord = { id: "custom_" + Date.now(), word, phonetic, pos, meaning, example, custom: true, sourceType: "custom" };
-      state.customWords.unshift(newWord);
-      if (addFav) state.favourites.unshift(newWord.id);
-      saveState();
-      e.target.reset();
-      deliverWordNotification(newWord, "New Custom Word");
-    });
-
-    // Search & Filters
-    document.getElementById("favSearch").addEventListener("input", renderFavourites);
-    document.getElementById("poolSearch").addEventListener("input", renderPool);
-    document.getElementById("poolFilter").addEventListener("change", renderPool);
-
-    document.getElementById("notifyFavBtn").addEventListener("click", async () => {
-      const favWord = await pickNextWord(true);
-      deliverWordNotification(favWord, "Favourite Word Drop");
-    });
-
-    document.getElementById("practiceFavBtn").addEventListener("click", startFlashPractice);
-    document.getElementById("flashRevealBtn").addEventListener("click", () => {
-      document.getElementById("flashAnswer").style.display = "block";
-    });
-    document.getElementById("flashNextBtn").addEventListener("click", () => {
-      state.flashIndex = (state.flashIndex + 1) % state.flashDeck.length;
-      renderFlashcard();
-    });
-    document.getElementById("flashCloseBtn").addEventListener("click", () => {
-      document.getElementById("flashcardBox").classList.add("hidden");
-    });
-
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
-      state.history = [];
-      saveState();
-      renderHistory();
-    });
-
-    // Schedule Inputs
-    document.getElementById("intervalSelect").addEventListener("change", (e) => {
-      state.settings.intervalMinutes = Number(e.target.value);
-      saveState();
-      updateScheduleStatusText();
-    });
-    document.getElementById("sourceSelect").addEventListener("change", (e) => {
-      state.settings.source = e.target.value;
-      saveState();
-    });
-    document.getElementById("startTimeInput").addEventListener("change", (e) => {
-      state.settings.startTime = e.target.value;
-      saveState();
-      updateScheduleStatusText();
-    });
-    document.getElementById("endTimeInput").addEventListener("change", (e) => {
-      state.settings.endTime = e.target.value;
-      saveState();
-      updateScheduleStatusText();
-    });
-    document.getElementById("includeExampleCheck").addEventListener("change", (e) => {
-      state.settings.includeExample = e.target.checked;
-      saveState();
-    });
-    document.getElementById("autoFetchOnlineCheck").addEventListener("change", (e) => {
-      state.settings.autoFetchOnline = e.target.checked;
-      saveState();
-    });
-
-    window.addEventListener("online", updateFetchButtonState);
-    window.addEventListener("offline", updateFetchButtonState);
-
-    // Boot
-    renderAll();
-    if (!state.settings.lastDropTimestamp) {
-      state.settings.lastDropTimestamp = Date.now();
-      saveState();
-    }
-    setInterval(checkScheduledDrop, 20000);
-
-    // Register Service Worker for PWA install & notifications
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("Service worker registration failed:", err);
+      // Interval presets & custom minutes
+      document.querySelectorAll('.interval-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.intervalPreset = btn.dataset.interval;
+          saveState();
+          renderScheduleControls();
         });
       });
+
+      document.getElementById('custom-interval-minutes').addEventListener('change', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (Number.isFinite(val) && val >= 1 && val <= 1440) {
+          state.customMinutes = val;
+          saveState();
+          renderScheduleControls();
+        }
+      });
+
+      // Active hours window
+      document.getElementById('active-start').addEventListener('change', (e) => {
+        state.activeStart = e.target.value || '08:00';
+        saveState();
+        renderScheduleControls();
+      });
+
+      document.getElementById('active-end').addEventListener('change', (e) => {
+        state.activeEnd = e.target.value || '22:00';
+        saveState();
+        renderScheduleControls();
+      });
+
+      // No-repeat cycle & online lookup controls
+      document.getElementById('btn-reset-cycle').addEventListener('click', resetNoRepeatCycle);
+      document.getElementById('btn-fetch-online-now').addEventListener('click', () => handleDiscoverRandomOnline());
+      document.getElementById('auto-fetch-online').addEventListener('change', (e) => {
+        state.autoFetchOnline = e.target.checked;
+        saveState();
+      });
+
+      // Level filter & toast option
+      document.getElementById('difficulty-filter').addEventListener('change', (e) => {
+        state.difficulty = e.target.value;
+        saveState();
+        renderScheduleControls();
+      });
+
+      document.getElementById('always-show-toast').addEventListener('change', (e) => {
+        state.alwaysShowToast = e.target.checked;
+        saveState();
+      });
+
+      // Permission & preview controls
+      document.getElementById('btn-request-perm').addEventListener('click', requestNotificationPermission);
+
+      document.getElementById('btn-preview-toast').addEventListener('click', () => {
+        const words = getAllWords();
+        const sample = words[state.previewIndex % words.length] || BUILTIN_WORDS[0];
+        showInAppToast(sample);
+      });
+
+      document.getElementById('btn-cycle-preview').addEventListener('click', () => {
+        const words = getAllWords();
+        if (words.length > 0) {
+          state.previewIndex = (state.previewIndex + 1) % words.length;
+          saveState();
+          renderPreviewCard();
+        }
+      });
+
+      // Spotlight controls
+      document.getElementById('btn-spotlight-speak').addEventListener('click', (e) => {
+        const wName = e.currentTarget.dataset.word;
+        if (wName) pronounceWord(wName);
+      });
+
+      document.getElementById('btn-spotlight-fav').addEventListener('click', (e) => {
+        const wName = e.currentTarget.dataset.word;
+        if (wName) {
+          toggleFavouriteWord(wName);
+          const icon = document.getElementById('spotlight-fav-icon');
+          if (icon) {
+            icon.classList.remove('fav-pop');
+            void icon.offsetWidth;
+            icon.classList.add('fav-pop');
+          }
+        }
+      });
+
+      document.getElementById('btn-spotlight-save').addEventListener('click', (e) => {
+        const wName = e.currentTarget.dataset.word;
+        if (wName) toggleSaveWordByName(wName);
+      });
+
+      // Favourites tab search, quick add, practice deck & list actions
+      document.getElementById('favourites-search').addEventListener('input', renderFavourites);
+
+      document.getElementById('quick-fav-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const wordInput = document.getElementById('qf-word');
+        const meaningInput = document.getElementById('qf-meaning');
+        const wordVal = wordInput.value.trim();
+        const meaningVal = meaningInput.value.trim();
+        if (!wordVal || !meaningVal) return;
+
+        const existing = getAllWords().find((w) => w.word.toLowerCase() === wordVal.toLowerCase());
+        let targetObj = existing;
+
+        if (!targetObj) {
+          targetObj = {
+            id: `w-custom-${Date.now()}`,
+            word: wordVal,
+            pos: 'word',
+            meaning: meaningVal,
+            example: `Using "${wordVal}" adds precision to everyday expression.`,
+            synonyms: [],
+            level: 'Intermediate',
+            source: 'custom'
+          };
+          state.customWords.unshift(targetObj);
+        }
+
+        if (!isWordFavourited(targetObj.word)) {
+          toggleFavouriteWord(targetObj, { silentToast: true });
+        } else {
+          saveState();
+          renderAll();
+        }
+
+        e.target.reset();
+        showInAppToast({
+          word: targetObj.word,
+          pos: targetObj.pos,
+          meaning: `Added to Favourites: ${targetObj.meaning}`,
+          level: targetObj.level
+        });
+      });
+
+      document.getElementById('btn-notify-random-fav').addEventListener('click', () => {
+        const favs = getFavouriteWordObjects();
+        if (favs.length === 0) {
+          showInAppToast({
+            word: 'No Favourites Yet',
+            pos: 'tip',
+            meaning: 'Add at least one favourite word to send a favourite drop.',
+            level: 'Foundational'
+          });
+          return;
+        }
+        const randomFav = favs[Math.floor(Math.random() * favs.length)];
+        deliverWordNotification(randomFav, { manual: true });
+      });
+
+      document.getElementById('btn-practice-favourites').addEventListener('click', () => {
+        const favs = getFavouriteWordObjects();
+        if (favs.length === 0) {
+          showInAppToast({
+            word: 'No Favourites Yet',
+            pos: 'tip',
+            meaning: 'Favourite a few words first to practice them with flashcards.',
+            level: 'Foundational'
+          });
+          return;
+        }
+        favPracticeSession = {
+          active: true,
+          cards: favs,
+          index: 0,
+          revealed: false
+        };
+        renderFavPracticeDeck();
+      });
+
+      document.getElementById('btn-close-fav-practice').addEventListener('click', () => {
+        favPracticeSession.active = false;
+        renderFavPracticeDeck();
+      });
+
+      document.getElementById('btn-reveal-fav-practice').addEventListener('click', () => {
+        favPracticeSession.revealed = true;
+        renderFavPracticeDeck();
+      });
+
+      document.getElementById('btn-prev-fav-practice').addEventListener('click', () => {
+        if (!favPracticeSession.cards.length) return;
+        favPracticeSession.index = (favPracticeSession.index - 1 + favPracticeSession.cards.length) % favPracticeSession.cards.length;
+        favPracticeSession.revealed = false;
+        renderFavPracticeDeck();
+      });
+
+      document.getElementById('btn-next-fav-practice').addEventListener('click', () => {
+        if (!favPracticeSession.cards.length) return;
+        favPracticeSession.index = (favPracticeSession.index + 1) % favPracticeSession.cards.length;
+        favPracticeSession.revealed = false;
+        renderFavPracticeDeck();
+      });
+
+      document.getElementById('favourites-list').addEventListener('click', (e) => {
+        const speakBtn = e.target.closest('.speak-word-btn');
+        if (speakBtn) {
+          pronounceWord(speakBtn.dataset.speakWord);
+          return;
+        }
+        const favBtn = e.target.closest('.toggle-fav-btn');
+        if (favBtn) {
+          toggleFavouriteWord(favBtn.dataset.favToggle);
+          if (favPracticeSession.active) {
+            favPracticeSession.cards = getFavouriteWordObjects();
+            if (favPracticeSession.index >= favPracticeSession.cards.length) {
+              favPracticeSession.index = Math.max(0, favPracticeSession.cards.length - 1);
+            }
+            renderFavPracticeDeck();
+          }
+          return;
+        }
+        const notifyBtn = e.target.closest('.notify-fav-btn');
+        if (notifyBtn) {
+          const targetWord = notifyBtn.dataset.notifyFavWord;
+          const found = getFavouriteWordObjects().find((w) => w.word.toLowerCase() === targetWord.toLowerCase());
+          if (found) deliverWordNotification(found, { manual: true });
+        }
+      });
+
+      // History filters
+      document.getElementById('filter-all-history').addEventListener('click', () => {
+        historyFilter = 'all';
+        renderHistory();
+      });
+
+      document.getElementById('filter-saved-history').addEventListener('click', () => {
+        historyFilter = 'saved';
+        renderHistory();
+      });
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        state.history = [];
+        saveState();
+        renderAll();
+      });
+
+      // Quick Review Deck controls
+      document.getElementById('btn-start-review').addEventListener('click', () => {
+        const savedCards = state.history.filter((h) => h.saved);
+        const pool = savedCards.length > 0 ? savedCards : state.history;
+        if (pool.length === 0) {
+          showInAppToast({
+            word: 'Review Deck Empty',
+            pos: 'tip',
+            meaning: 'Send or save a word first to practice with flashcards.',
+            level: 'Foundational'
+          });
+          return;
+        }
+        reviewSession = {
+          active: true,
+          cards: pool,
+          index: 0,
+          revealed: false
+        };
+        renderReviewDeck();
+      });
+
+      document.getElementById('btn-close-review').addEventListener('click', () => {
+        reviewSession.active = false;
+        renderReviewDeck();
+      });
+
+      document.getElementById('btn-reveal-meaning').addEventListener('click', () => {
+        reviewSession.revealed = true;
+        renderReviewDeck();
+      });
+
+      document.getElementById('btn-prev-review').addEventListener('click', () => {
+        if (!reviewSession.cards.length) return;
+        reviewSession.index = (reviewSession.index - 1 + reviewSession.cards.length) % reviewSession.cards.length;
+        reviewSession.revealed = false;
+        renderReviewDeck();
+      });
+
+      document.getElementById('btn-next-review').addEventListener('click', () => {
+        if (!reviewSession.cards.length) return;
+        reviewSession.index = (reviewSession.index + 1) % reviewSession.cards.length;
+        reviewSession.revealed = false;
+        renderReviewDeck();
+      });
+
+      // Delegated events inside History list
+      document.getElementById('history-list').addEventListener('click', (e) => {
+        const speakBtn = e.target.closest('.speak-word-btn');
+        if (speakBtn) {
+          pronounceWord(speakBtn.dataset.speakWord);
+          return;
+        }
+        const favBtn = e.target.closest('.toggle-fav-btn');
+        if (favBtn) {
+          toggleFavouriteWord(favBtn.dataset.favToggle);
+          return;
+        }
+        const saveBtn = e.target.closest('.toggle-save-btn');
+        if (saveBtn) {
+          toggleSaveWordByName(saveBtn.dataset.toggleSave);
+          return;
+        }
+        const resendBtn = e.target.closest('.resend-word-btn');
+        if (resendBtn) {
+          sendWordNow(resendBtn.dataset.resendId);
+        }
+      });
+
+      // Custom word form submit
+      document.getElementById('custom-word-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const wordVal = document.getElementById('cw-word').value.trim();
+        const posVal = document.getElementById('cw-pos').value.trim() || 'noun';
+        const meaningVal = document.getElementById('cw-meaning').value.trim();
+        const exampleVal =
+          document.getElementById('cw-example').value.trim() ||
+          `Using "${wordVal}" adds precision to everyday conversation.`;
+        const synsRaw = document.getElementById('cw-synonyms').value.trim();
+        const levelVal = document.getElementById('cw-level').value;
+        const markFav = document.getElementById('cw-mark-fav').checked;
+
+        if (!wordVal || !meaningVal) return;
+
+        const synonyms = synsRaw
+          ? synsRaw.split(',').map((s) => s.trim()).filter(Boolean)
+          : [];
+
+        const newWordObj = {
+          id: `w-custom-${Date.now()}`,
+          word: wordVal,
+          pos: posVal,
+          meaning: meaningVal,
+          example: exampleVal,
+          synonyms,
+          level: levelVal,
+          source: 'custom'
+        };
+
+        state.customWords.unshift(newWordObj);
+
+        if (markFav && !isWordFavourited(wordVal)) {
+          toggleFavouriteWord(newWordObj, { silentToast: true });
+        } else {
+          saveState();
+          renderAll();
+        }
+
+        e.target.reset();
+        document.getElementById('cw-pos').value = 'noun';
+
+        showInAppToast({
+          word: wordVal,
+          pos: posVal,
+          meaning: `${markFav ? 'Added to Lexicon & ♥ Favourites' : 'Added to lexicon'}: ${meaningVal}`,
+          level: levelVal
+        });
+      });
+
+      // Online dictionary lookup & random discovery
+      document.getElementById('btn-lookup-word').addEventListener('click', handleLookupSpecificWord);
+      document.getElementById('lookup-word-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleLookupSpecificWord();
+        }
+      });
+      document.getElementById('btn-discover-random-online').addEventListener('click', () => handleDiscoverRandomOnline());
+
+      // Lexicon search
+      document.getElementById('lexicon-search').addEventListener('input', renderLexicon);
+
+      // Delegated events inside Lexicon list
+      document.getElementById('lexicon-list').addEventListener('click', (e) => {
+        const speakBtn = e.target.closest('.speak-word-btn');
+        if (speakBtn) {
+          pronounceWord(speakBtn.dataset.speakWord);
+          return;
+        }
+        const favBtn = e.target.closest('.toggle-fav-btn');
+        if (favBtn) {
+          toggleFavouriteWord(favBtn.dataset.favToggle);
+          return;
+        }
+        const sendBtn = e.target.closest('.send-specific-btn');
+        if (sendBtn) {
+          sendWordNow(sendBtn.dataset.sendWordId);
+          return;
+        }
+        const delBtn = e.target.closest('.delete-custom-btn');
+        if (delBtn) {
+          const delId = delBtn.dataset.deleteWord;
+          state.customWords = state.customWords.filter((w) => w.id !== delId);
+          saveState();
+          renderAll();
+        }
+      });
     }
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service worker registration skipped or failed:', err);
+          });
+        });
+      }
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderAll();
+      registerServiceWorker();
+
+      setInterval(() => {
+        checkScheduledDrop();
+        renderScheduleControls();
+      }, 20000);
+    });
   </script>
 </body>
 </html>
