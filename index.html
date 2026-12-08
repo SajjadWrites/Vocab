@@ -21,7 +21,6 @@
       --rose-soft: rgba(244, 63, 94, 0.16);
       --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.15);
-      --amber: #f59e0b;
       --radius: 16px;
       --shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
     }
@@ -110,6 +109,11 @@
       transform: scale(0.97);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #fff;
@@ -122,7 +126,7 @@
       box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
@@ -138,7 +142,7 @@
       gap: 0.4rem;
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: rgba(148, 163, 184, 0.35);
       background: #263449;
     }
@@ -150,7 +154,7 @@
       font-size: 0.85rem;
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover:not(:disabled) {
       color: var(--text);
       background: rgba(255, 255, 255, 0.05);
     }
@@ -310,6 +314,14 @@
       justify-content: space-between;
       gap: 1rem;
       margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .spotlight-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .pill {
@@ -324,6 +336,13 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: #a5b4fc;
+    }
+
+    .pill-muted {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      text-transform: none;
+      letter-spacing: 0;
     }
 
     .spotlight-word-row {
@@ -646,8 +665,11 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="sendNowBtn" class="btn-primary" title="Send a random word notification right now">
+        <button id="sendNowBtn" class="btn-primary" title="Send an unseen word notification right now">
           Send Word Now
+        </button>
+        <button id="fetchOnlineBtn" class="btn-secondary" title="Fetch a new dictionary word online">
+          + Online Word
         </button>
         <button id="pauseToggleBtn" class="btn-secondary">
           Pause Drops
@@ -667,7 +689,10 @@
     <!-- Spotlight: Latest Word -->
     <section class="spotlight" aria-label="Latest delivered word">
       <div class="spotlight-top">
-        <span class="pill" id="spotlightBadge">Word of the Moment</span>
+        <div class="spotlight-badges">
+          <span class="pill" id="spotlightBadge">Word of the Moment</span>
+          <span class="pill pill-muted" id="cycleBadge">Cycle: 0 / 20 unseen</span>
+        </div>
         <button id="spotlightFavBtn" class="fav-btn" title="Toggle Favourite" aria-label="Toggle Favourite">♡</button>
       </div>
       <div class="spotlight-word-row">
@@ -681,9 +706,10 @@
       </div>
       <div class="spotlight-footer">
         <span class="status-text" id="scheduleStatus">Next drop scheduled automatically</span>
-        <div style="display:flex; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button id="speakSpotlightBtn" class="btn-secondary">Pronounce</button>
-          <button id="nextWordBtn" class="btn-secondary">Next Random Word</button>
+          <button id="nextWordBtn" class="btn-secondary">Next Unseen Word</button>
+          <button id="resetCycleBtn" class="btn-ghost" title="Reset seen words so all words can repeat">Reset Cycle</button>
         </div>
       </div>
     </section>
@@ -748,10 +774,10 @@
     <!-- TAB 2: WORD POOL -->
     <section id="tab-pool" class="tab-panel">
       <div class="toolbar">
-        <input type="text" id="poolSearch" class="search-box" placeholder="Search all curated & custom words..." />
+        <input type="text" id="poolSearch" class="search-box" placeholder="Search all curated, fetched & custom words..." />
         <select id="poolFilter" style="max-width:190px;">
           <option value="all">All Words</option>
-          <option value="custom">Custom Added</option>
+          <option value="custom">Custom &amp; Online Added</option>
           <option value="fav">Favourites Only</option>
         </select>
       </div>
@@ -770,8 +796,8 @@
     <!-- TAB 4: SCHEDULE & CUSTOM WORD -->
     <section id="tab-schedule" class="tab-panel">
       <div class="panel-card">
-        <h2>Notification Schedule</h2>
-        <p class="sub">Choose how often random words and meanings are pushed while the app or browser is open.</p>
+        <h2>Notification Schedule &amp; Word Source</h2>
+        <p class="sub">Choose drop frequency, active hours, and whether online words supplement your local pool automatically.</p>
         <div class="grid-2">
           <label class="field">
             Drop Interval
@@ -787,7 +813,7 @@
           <label class="field">
             Notification Source
             <select id="sourceSelect">
-              <option value="all">All Vocabulary Words</option>
+              <option value="all">All Words (No-Repeat Cycle)</option>
               <option value="favourites">Only My Favourites (if any)</option>
             </select>
           </label>
@@ -803,6 +829,10 @@
         <label class="checkbox-row">
           <input type="checkbox" id="includeExampleCheck" checked />
           Include short example sentence inside the notification body when space allows
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoFetchOnlineCheck" checked />
+          Fetch a fresh dictionary word online when all local words in a cycle have been seen (with offline fallback)
         </label>
       </div>
 
@@ -877,13 +907,15 @@
       FAVOURITES: "lexicon_favourites_v1",
       HISTORY: "lexicon_history_v1",
       SETTINGS: "lexicon_settings_v1",
-      CURRENT_ID: "lexicon_current_id_v1"
+      CURRENT_ID: "lexicon_current_id_v1",
+      SEEN_IDS: "lexicon_seen_v1"
     };
 
     const state = {
       customWords: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_WORDS) || "[]"),
       favourites: JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVOURITES) || '["w1","w8"]'),
       history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || "[]"),
+      seenIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.SEEN_IDS) || '["w1"]'),
       settings: Object.assign(
         {
           intervalMinutes: 60,
@@ -891,6 +923,7 @@
           startTime: "08:00",
           endTime: "22:00",
           includeExample: true,
+          autoFetchOnline: true,
           paused: false,
           lastDropTimestamp: 0
         },
@@ -898,13 +931,15 @@
       ),
       currentWordId: localStorage.getItem(STORAGE_KEYS.CURRENT_ID) || "w1",
       flashDeck: [],
-      flashIndex: 0
+      flashIndex: 0,
+      fetchingOnline: false
     };
 
     function saveState() {
       localStorage.setItem(STORAGE_KEYS.CUSTOM_WORDS, JSON.stringify(state.customWords));
       localStorage.setItem(STORAGE_KEYS.FAVOURITES, JSON.stringify(state.favourites));
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 60)));
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 80)));
+      localStorage.setItem(STORAGE_KEYS.SEEN_IDS, JSON.stringify(state.seenIds));
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
       localStorage.setItem(STORAGE_KEYS.CURRENT_ID, state.currentWordId);
     }
@@ -931,6 +966,19 @@
       renderAll();
     }
 
+    function markSeen(id) {
+      if (!state.seenIds.includes(id)) {
+        state.seenIds.push(id);
+      }
+    }
+
+    function resetCycle(keepCurrent = true) {
+      state.seenIds = keepCurrent && state.currentWordId ? [state.currentWordId] : [];
+      saveState();
+      renderAll();
+      showInAppToast(getWordById(state.currentWordId), "Cycle Reset — Unseen Words Ready");
+    }
+
     function escapeHTML(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -939,13 +987,107 @@
         .replace(/"/g, "&quot;");
     }
 
+    /* Online Dictionary Fetch with Offline Fallback */
+    async function fetchOnlineWord() {
+      if (state.fetchingOnline || !navigator.onLine) return null;
+      state.fetchingOnline = true;
+      updateFetchButtonState();
+
+      try {
+        // Fetch random English word with part of speech
+        const randRes = await fetch("https://randomapi.dev/api/words?count=8&minLength=5&maxLength=14", {
+          cache: "no-store"
+        });
+        if (!randRes.ok) throw new Error("Random word request failed");
+        const randJson = await randRes.json();
+        const candidates = Array.isArray(randJson?.data) ? randJson.data : [];
+
+        const existingLower = new Set(getAllWords().map((w) => w.word.toLowerCase()));
+        for (const item of candidates) {
+          const rawWord = String(item?.word || "").trim();
+          if (!rawWord || !/^[a-zA-Z-]+$/.test(rawWord)) continue;
+          const cleanWord = rawWord.charAt(0).toUpperCase() + rawWord.slice(1).toLowerCase();
+          if (existingLower.has(cleanWord.toLowerCase())) continue;
+
+          // Fetch definition, IPA phonetic, and example from Free Dictionary API
+          const dictRes = await fetch(
+            `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord.toLowerCase())}`
+          );
+          if (!dictRes.ok) continue;
+          const dictData = await dictRes.json();
+          const entry = Array.isArray(dictData) ? dictData[0] : null;
+          const meanings = Array.isArray(entry?.meanings) ? entry.meanings : [];
+          if (!meanings.length) continue;
+
+          const firstMeaningGroup = meanings[0];
+          const firstDef = Array.isArray(firstMeaningGroup.definitions)
+            ? firstMeaningGroup.definitions[0]
+            : null;
+          if (!firstDef?.definition) continue;
+
+          let exampleText = firstDef.example || "";
+          if (!exampleText) {
+            for (const mg of meanings) {
+              const foundEx = (mg.definitions || []).find((d) => d.example);
+              if (foundEx) {
+                exampleText = foundEx.example;
+                break;
+              }
+            }
+          }
+
+          const phoneticText =
+            entry?.phonetic ||
+            (Array.isArray(entry?.phonetics)
+              ? (entry.phonetics.find((p) => p.text)?.text || "")
+              : "");
+
+          const newWord = {
+            id: "online_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            word: cleanWord,
+            phonetic: phoneticText,
+            pos: item.partOfSpeech || firstMeaningGroup.partOfSpeech || "word",
+            meaning: firstDef.definition,
+            example: exampleText,
+            custom: true,
+            sourceType: "online"
+          };
+
+          state.customWords.unshift(newWord);
+          saveState();
+          return newWord;
+        }
+        return null;
+      } catch (err) {
+        console.warn("Online word lookup fallback to local pool:", err);
+        return null;
+      } finally {
+        state.fetchingOnline = false;
+        updateFetchButtonState();
+      }
+    }
+
+    function updateFetchButtonState() {
+      const btn = document.getElementById("fetchOnlineBtn");
+      if (state.fetchingOnline) {
+        btn.disabled = true;
+        btn.textContent = "Fetching...";
+      } else if (!navigator.onLine) {
+        btn.disabled = true;
+        btn.textContent = "Offline Mode";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "+ Online Word";
+      }
+    }
+
     /* Notification Delivery (System + In-App Banner) */
     async function deliverWordNotification(wordObj, reason = "Daily Vocabulary Drop") {
       if (!wordObj) return;
       state.currentWordId = wordObj.id;
       state.settings.lastDropTimestamp = Date.now();
+      markSeen(wordObj.id);
 
-      // Prepend to history
       state.history = [
         { wordId: wordObj.id, deliveredAt: Date.now() },
         ...state.history.filter((h) => h.wordId !== wordObj.id)
@@ -953,10 +1095,8 @@
       saveState();
       renderAll();
 
-      // 1. Show In-App Notification Toast
       showInAppToast(wordObj, reason);
 
-      // 2. Show System Web Notification if granted
       if ("Notification" in window && Notification.permission === "granted") {
         const title = `${wordObj.word} (${wordObj.pos})`;
         let body = wordObj.meaning;
@@ -1021,18 +1161,29 @@
       }, 9000);
     }
 
-    function pickRandomWord(onlyFavourites = false) {
+    async function pickNextWord(onlyFavourites = false) {
       const all = getAllWords();
-      let pool = onlyFavourites
+      const basePool = onlyFavourites
         ? all.filter((w) => isFavourite(w.id))
         : all;
 
-      if (!pool.length) pool = all;
-      if (pool.length > 1) {
-        const filtered = pool.filter((w) => w.id !== state.currentWordId);
-        if (filtered.length) pool = filtered;
+      const activePool = basePool.length ? basePool : all;
+      let unseen = activePool.filter((w) => !state.seenIds.includes(w.id));
+
+      // If all words in the cycle are seen, try fetching a fresh word online first
+      if (!unseen.length && !onlyFavourites && state.settings.autoFetchOnline) {
+        const fetched = await fetchOnlineWord();
+        if (fetched) return fetched;
       }
-      return pool[Math.floor(Math.random() * pool.length)];
+
+      // Otherwise start a fresh cycle across the pool without repeating the current word
+      if (!unseen.length) {
+        state.seenIds = state.currentWordId ? [state.currentWordId] : [];
+        unseen = activePool.filter((w) => w.id !== state.currentWordId);
+        if (!unseen.length) unseen = activePool;
+      }
+
+      return unseen[Math.floor(Math.random() * unseen.length)];
     }
 
     /* Scheduler */
@@ -1050,7 +1201,7 @@
       return currentMins >= startMins || currentMins <= endMins;
     }
 
-    function checkScheduledDrop() {
+    async function checkScheduledDrop() {
       updateScheduleStatusText();
       if (state.settings.paused) return;
       if (!isWithinActiveHours()) return;
@@ -1059,7 +1210,7 @@
       const elapsed = Date.now() - (state.settings.lastDropTimestamp || 0);
       if (elapsed >= intervalMs) {
         const useFavs = state.settings.source === "favourites";
-        const word = pickRandomWord(useFavs);
+        const word = await pickNextWord(useFavs);
         deliverWordNotification(word, "Scheduled Word Drop");
       }
     }
@@ -1083,13 +1234,15 @@
     /* Rendering */
     function createWordCardHTML(wordObj, extraMeta = "") {
       const fav = isFavourite(wordObj.id);
+      const seenBadge = state.seenIds.includes(wordObj.id) ? "Seen" : "Unseen";
+      const originLabel = wordObj.sourceType === "online" ? "Online" : wordObj.custom ? "Custom" : "Curated";
       return `
         <article class="word-card">
           <div>
             <div class="word-card-head">
               <div>
                 <div class="word-card-title">${escapeHTML(wordObj.word)}</div>
-                <div class="word-card-meta">${escapeHTML(wordObj.pos)} ${wordObj.phonetic ? "• " + escapeHTML(wordObj.phonetic) : ""} ${extraMeta}</div>
+                <div class="word-card-meta">${escapeHTML(wordObj.pos)} ${wordObj.phonetic ? "• " + escapeHTML(wordObj.phonetic) : ""} • ${seenBadge} ${extraMeta}</div>
               </div>
               <button class="fav-btn ${fav ? "active" : ""}" data-fav-id="${wordObj.id}" title="${fav ? "Remove from Favourites" : "Add to Favourites"}">
                 ${fav ? "♥" : "♡"}
@@ -1100,7 +1253,7 @@
           </div>
           <div class="word-card-actions">
             <button class="btn-ghost" data-notify-id="${wordObj.id}">Notify Now</button>
-            ${wordObj.custom ? `<button class="btn-ghost" style="color:#fda4af;" data-delete-id="${wordObj.id}">Delete</button>` : `<span class="word-card-meta">Curated</span>`}
+            ${wordObj.custom ? `<button class="btn-ghost" style="color:#fda4af;" data-delete-id="${wordObj.id}">Delete</button>` : `<span class="word-card-meta">${originLabel}</span>`}
           </div>
         </article>
       `;
@@ -1122,6 +1275,7 @@
           state.customWords = state.customWords.filter((w) => w.id !== id);
           state.favourites = state.favourites.filter((f) => f !== id);
           state.history = state.history.filter((h) => h.wordId !== id);
+          state.seenIds = state.seenIds.filter((s) => s !== id);
           saveState();
           renderAll();
         });
@@ -1130,6 +1284,10 @@
 
     function renderSpotlight() {
       const w = getWordById(state.currentWordId);
+      const totalWords = getAllWords().length;
+      const seenCount = state.seenIds.filter((id) => getAllWords().some((x) => x.id === id)).length;
+
+      document.getElementById("cycleBadge").textContent = `Cycle: ${seenCount} / ${totalWords} seen`;
       document.getElementById("spotlightWord").textContent = w.word;
       document.getElementById("spotlightPhonetic").textContent = w.phonetic || "";
       document.getElementById("spotlightPos").textContent = w.pos;
@@ -1225,6 +1383,7 @@
       document.getElementById("startTimeInput").value = state.settings.startTime;
       document.getElementById("endTimeInput").value = state.settings.endTime;
       document.getElementById("includeExampleCheck").checked = Boolean(state.settings.includeExample);
+      document.getElementById("autoFetchOnlineCheck").checked = Boolean(state.settings.autoFetchOnline);
       document.getElementById("pauseToggleBtn").textContent = state.settings.paused
         ? "Resume Drops"
         : "Pause Drops";
@@ -1236,6 +1395,7 @@
         permBanner.classList.remove("hidden");
       }
       updateScheduleStatusText();
+      updateFetchButtonState();
     }
 
     function renderAll() {
@@ -1280,16 +1440,32 @@
       }
     });
 
-    document.getElementById("sendNowBtn").addEventListener("click", () => {
+    document.getElementById("sendNowBtn").addEventListener("click", async () => {
       const useFavs = state.settings.source === "favourites";
-      deliverWordNotification(pickRandomWord(useFavs), "Instant Word Drop");
+      const next = await pickNextWord(useFavs);
+      deliverWordNotification(next, "Instant Word Drop");
     });
 
-    document.getElementById("nextWordBtn").addEventListener("click", () => {
-      const next = pickRandomWord(false);
+    document.getElementById("fetchOnlineBtn").addEventListener("click", async () => {
+      const fetched = await fetchOnlineWord();
+      if (fetched) {
+        deliverWordNotification(fetched, "Fresh Online Word");
+      } else {
+        const fallback = await pickNextWord(false);
+        deliverWordNotification(fallback, "Offline Pool Fallback");
+      }
+    });
+
+    document.getElementById("nextWordBtn").addEventListener("click", async () => {
+      const next = await pickNextWord(false);
       state.currentWordId = next.id;
+      markSeen(next.id);
       saveState();
-      renderSpotlight();
+      renderAll();
+    });
+
+    document.getElementById("resetCycleBtn").addEventListener("click", () => {
+      resetCycle(true);
     });
 
     document.getElementById("spotlightFavBtn").addEventListener("click", () => {
@@ -1331,7 +1507,7 @@
       if (!word || !meaning) return;
 
       const id = "custom_" + Date.now();
-      state.customWords.unshift({ id, word, phonetic: "", pos, meaning, example, custom: true });
+      state.customWords.unshift({ id, word, phonetic: "", pos, meaning, example, custom: true, sourceType: "custom" });
       state.favourites.unshift(id);
       saveState();
       e.target.reset();
@@ -1350,7 +1526,7 @@
       const addFav = document.getElementById("cwAddFav").checked;
       if (!word || !meaning) return;
 
-      const newWord = { id: "custom_" + Date.now(), word, phonetic, pos, meaning, example, custom: true };
+      const newWord = { id: "custom_" + Date.now(), word, phonetic, pos, meaning, example, custom: true, sourceType: "custom" };
       state.customWords.unshift(newWord);
       if (addFav) state.favourites.unshift(newWord.id);
       saveState();
@@ -1363,8 +1539,9 @@
     document.getElementById("poolSearch").addEventListener("input", renderPool);
     document.getElementById("poolFilter").addEventListener("change", renderPool);
 
-    document.getElementById("notifyFavBtn").addEventListener("click", () => {
-      deliverWordNotification(pickRandomWord(true), "Favourite Word Drop");
+    document.getElementById("notifyFavBtn").addEventListener("click", async () => {
+      const favWord = await pickNextWord(true);
+      deliverWordNotification(favWord, "Favourite Word Drop");
     });
 
     document.getElementById("practiceFavBtn").addEventListener("click", startFlashPractice);
@@ -1409,6 +1586,13 @@
       state.settings.includeExample = e.target.checked;
       saveState();
     });
+    document.getElementById("autoFetchOnlineCheck").addEventListener("change", (e) => {
+      state.settings.autoFetchOnline = e.target.checked;
+      saveState();
+    });
+
+    window.addEventListener("online", updateFetchButtonState);
+    window.addEventListener("offline", updateFetchButtonState);
 
     // Boot
     renderAll();
